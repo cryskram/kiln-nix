@@ -1,0 +1,15 @@
+// Included last by config.kdl. Hovering a fully visible window focuses it, which also makes scrolling reach it without a click.
+input {
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+binds {
+    Mod+Alt+V { spawn "vpn-toggle"; }
+}
+
+window-rule {
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    background-effect {
+        blur true
+    }
+}

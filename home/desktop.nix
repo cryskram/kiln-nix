@@ -5,7 +5,7 @@ let
   cn = tokens.colorsNoHash;
 
   lock = "${pkgs.dux-shell}/bin/dms ipc call lock lock || ${pkgs.swaylock}/bin/swaylock -f";
-  dpms = state: "${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"${state}\" })'";
+  dpms = state: "${pkgs.niri}/bin/niri msg action power-${state}-monitors";
 in
 {
   programs.ghostty = {
@@ -20,7 +20,7 @@ in
       selection-background = colors.selectionBg;
       selection-foreground = colors.selectionFg;
       palette = builtins.genList (i: "${toString i}=${builtins.elemAt colors.ansi i}") 16;
-      # Ghostty cannot request blur itself; Hyprland's decoration blur shows through this opacity.
+      # Ghostty cannot request blur itself; niri's background-effect blur (modules/niri/user.kdl) shows through this opacity.
       background-opacity = 0.82;
       background-blur = 32;
       unfocused-split-opacity = 1;
@@ -29,28 +29,6 @@ in
       window-padding-y = 12;
       copy-on-select = "clipboard";
     };
-  };
-
-  services.hyprshell = {
-    enable = true;
-    settings = {
-      version = 4;
-      windows.switch.modifier = "alt";
-    };
-    style = with colors; ''
-      :root {
-        --bg-color: alpha(${background}, 0.88);
-        --bg-color-hover: ${surface};
-        --bg-window-color: ${background-deep};
-        --border-color: ${border};
-        --border-color-active: ${accent-primary};
-        --text-color: ${foreground};
-        --border-radius: 12px;
-        --border-size: 2px;
-        --border-style: solid;
-        --window-padding: 3px;
-      }
-    '';
   };
 
   programs.fuzzel = {

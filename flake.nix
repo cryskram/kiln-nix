@@ -86,26 +86,23 @@
         };
       };
 
-      checks.${system}.hyprland-config =
+      checks.${system}.niri-config =
         let
           nixos = self.nixosConfigurations.nixos.config;
           files = pkgs.lib.filterAttrs (
-            name: _: pkgs.lib.hasPrefix "hypr/" name
+            name: _: pkgs.lib.hasPrefix "niri/" name
           ) nixos.home-manager.users.${user}.xdg.configFile;
         in
-        pkgs.runCommand "hyprland-config-validate"
-          { nativeBuildInputs = [ nixos.programs.hyprland.package ]; }
-          ''
-            export HOME=$TMPDIR/home XDG_RUNTIME_DIR=$TMPDIR
-            ${pkgs.lib.concatMapAttrsStringSep "\n" (name: file: ''
-              mkdir -p "$HOME/.config/$(dirname ${name})"
-              cp -rL --no-preserve=mode ${file.source} "$HOME/.config/${name}"
-            '') files}
-            cp -n $HOME/.config/hypr/dms-defaults/* $HOME/.config/hypr/dms/
-            Hyprland --verify-config -c $HOME/.config/hypr/hyprland.lua > log 2>&1 || { cat log; exit 1; }
-            grep -q "config ok" log
-            touch $out
-          '';
+        pkgs.runCommand "niri-config-validate" { nativeBuildInputs = [ nixos.programs.niri.package ]; } ''
+          export HOME=$TMPDIR/home XDG_RUNTIME_DIR=$TMPDIR
+          ${pkgs.lib.concatMapAttrsStringSep "\n" (name: file: ''
+            mkdir -p "$HOME/.config/$(dirname ${name})"
+            cp -rL --no-preserve=mode ${file.source} "$HOME/.config/${name}"
+          '') files}
+          cp -n $HOME/.config/niri/dms-defaults/* $HOME/.config/niri/dms/
+          niri validate -c $HOME/.config/niri/config.kdl
+          touch $out
+        '';
 
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs user; };

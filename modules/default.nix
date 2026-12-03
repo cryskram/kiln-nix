@@ -3,7 +3,7 @@
     ./nix.nix
     ./core.nix
     ./pi
-    ./hyprland
+    ./niri
     ./dms-shell.nix
     ./theme.nix
     ./shell.nix

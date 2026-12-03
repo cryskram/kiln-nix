@@ -57,9 +57,6 @@
           claude-code
           dux-shell
           quickshell
-          hyprland
-          hyprshell
-          xdg-desktop-portal-hyprland
           ;
 
         opencode = final.callPackage ../pkgs/opencode2.nix { };
