@@ -20,7 +20,7 @@ ARCHITECTURE.md
 
 The repository is public.
 
-The goal is a reproducible NixOS desktop: Hyprland with Dux Shell (see `docs/decisions/hyprland-dms.md`).
+The goal is a reproducible NixOS desktop: niri with Dux Shell (see `docs/decisions/niri-dms.md`).
 
 ---
 
@@ -307,7 +307,7 @@ NixOS
 Home Manager
 → user configuration
 
-Hyprland
+niri
 → compositor/window management
 
 Quickshell
@@ -338,7 +338,7 @@ Avoid duplicate functionality.
 
 # 14. Compositor
 
-Hyprland owns:
+niri owns:
 
 * window management
 * focus
@@ -349,9 +349,9 @@ Hyprland owns:
 
 Do not implement window-management logic in Quickshell.
 
-Hyprland's base config is Dux Shell's stock Lua config, taken unchanged from the packaged
-`pkgs.dux-shell` source. Personal changes go only in `modules/hyprland/user.lua` and the seeded
-`dms/*.lua` defaults in `modules/hyprland/default.nix`; never fork the stock files into the repo.
+niri's base config is Dux Shell's stock `niri.kdl`, taken unchanged from the packaged
+`pkgs.dux-shell` source. Personal changes go only in `modules/niri/user.kdl` and the seeded
+`dms/*.kdl` defaults in `modules/niri/default.nix`; never fork the stock files into the repo.
 
 ---
 
@@ -586,7 +586,7 @@ Before adding a dependency:
 2. inspect existing capabilities
 3. determine whether NixOS/Home Manager already provides it
 4. consider maintenance cost
-5. consider Wayland/Hyprland compatibility
+5. consider Wayland/niri compatibility
 
 Do not install software simply because it is common in rice configurations.
 

@@ -5,14 +5,14 @@ How the repository is put together, and the non-obvious reasons behind it. Code 
 ## Layout
 
 ```
-flake.nix                 inputs, formatter (treefmt), Hyprland config check, the `nixos` system
+flake.nix                 inputs, formatter (treefmt), niri config check, the `nixos` system
 configuration.nix         host: boot, locale, audio, printing, the user account
 hardware-configuration.nix  generated — do not edit
 modules/                  NixOS modules (imported by modules/default.nix)
   nix.nix                 nix settings, GC, nixpkgs-unstable overlay
   core.nix                Home Manager wiring, session variables, desktop services
   pi/                     pi coding agent: default.nix (agent), guard.nix (permissions), mcp.nix (MCP servers)
-  hyprland/               Hyprland session: Dux Shell's stock Lua config, seeded dms/*.lua, user.lua
+  niri/                   niri session: Dux Shell's stock niri.kdl, seeded dms/*.kdl, user.kdl
   dms-shell.nix           Dux Shell: theme, wallpapers, settings seed, plugin patch
   sddm, theme, shell, docker, ollama, direnv, vpn, tailscale, ssh, android
 home/                     Home Manager modules (imported by home/default.nix)
@@ -29,25 +29,25 @@ dev/                      devenv fragments and project templates
 ## Nix
 
 - **Unstable packages** come from one overlay in `modules/nix.nix`. It uses `import nixpkgs-unstable { config = prev.config; }` rather than `legacyPackages`, because `legacyPackages` carries nixpkgs' default config and refuses unfree packages such as `claude-code`.
-- **`nix flake check`** runs `Hyprland --verify-config` on the installed Lua files plus the seeded `dms/*.lua` defaults.
+- **`nix flake check`** runs `niri validate` on the installed config plus the seeded `dms/*.kdl` defaults.
 - **Formatting** is `nix fmt` (treefmt with nixfmt, Biome and shfmt).
 - **Rebuilds and GC** go through `nh` (`nh os switch`, flake path preset). Its weekly `nh clean` replaces `nix.gc`: it also removes stale `result`/direnv GC roots and always keeps the last 5 generations, so a quiet week never deletes every rollback.
 - **Ad-hoc tools** come from `nix-index-database` (prebuilt weekly index, no local `nix-index` run): `, <cmd>` runs a command from whichever package provides it, and fish's command-not-found names that package. Nothing is installed, unlike `nix profile`.
 
 ## Visual system
 
-`theme/palettes/*.nix` are the only places colours are defined, and `theme/tokens.nix` picks the active one. Each palette exports the same shape: `accents` (red…purple, exposed as `tokens.palette`), `colors` (roles such as `background`, `accent-primary`, `error`, plus the 16-slot ANSI list), and `apps` (GTK theme, icon colourway, cursor, Neovim colorscheme, pi theme, wallpaper set). Everything themed derives from it: Hyprland borders, Ghostty, fuzzel, swaylock, fish, starship, the Claude Code status line, Spotify (spicetify), Sioyek, GTK/icons/cursor, Neovim, pi, SDDM, and the Dux Shell theme JSON. bat and delta use the `base16` theme, so they follow the terminal palette instead of naming a theme.
+`theme/palettes/*.nix` are the only places colours are defined, and `theme/tokens.nix` picks the active one. Each palette exports the same shape: `accents` (red…purple, exposed as `tokens.palette`), `colors` (roles such as `background`, `accent-primary`, `error`, plus the 16-slot ANSI list), and `apps` (GTK theme, icon colourway, cursor, Neovim colorscheme, pi theme, wallpaper set). Everything themed derives from it: niri borders, Ghostty, fuzzel, swaylock, fish, starship, the Claude Code status line, Spotify (spicetify), Sioyek, GTK/icons/cursor, Neovim, pi, SDDM, and the Dux Shell theme JSON. bat and delta use the `base16` theme, so they follow the terminal palette instead of naming a theme.
 
 Apps whose theme is a user choice (Zed, VS Code, browsers) only get the theme made available, never selected btop is the middle case: it rewrites `btop.conf` from its own menu, so the repo owns only `btop/themes/kiln.theme` (generated from the palette) and seeds `btop.conf` once with `color_theme = "kiln"`. Picking another theme in btop sticks; staying on `kiln` follows palette switches. zathura and fzf have no theme picker, so their colours are owned outright.
 
-Blur is decorative: Hyprland's default decoration blur shows through Ghostty's `background-opacity`, and Dux Shell manages blur for its own surfaces.
+Blur is decorative: niri's `background-effect` blur (a window rule in `user.kdl`) shows through Ghostty's `background-opacity`, and Dux Shell manages blur for its own surfaces.
 
 ## Desktop session
 
-Hyprland with Dux Shell; why, and what came before, is in [`docs/decisions/hyprland-dms.md`](docs/decisions/hyprland-dms.md).
+niri with Dux Shell; why, and what came before, is in [`docs/decisions/niri-dms.md`](docs/decisions/niri-dms.md).
 
-- **Hyprland config** (`modules/hyprland/`) is Dux's stock Lua config from the packaged release, so it always matches the installed shell. `hyprland.lua` gets one appended `require("user")`, and `dms/binds.lua` gets Ghostty as the terminal. Everything personal is in `user.lua` (layout cycling, scrolling-column keys). Alt+Tab belongs to hyprshell (`home/desktop.nix`), run with only its switcher enabled because Dux Shell already provides the overview, launcher and clipboard.
-- **Seeded fragments.** Dux's Settings UI rewrites `dms/{colors,outputs,cursor,layout,input,windowrules,binds-user}.lua`, so activation copies them from `hypr/dms-defaults/` and keeps a copy in `dms/.seeded/`. A fragment that still matches its seeded copy follows the repo default (so a palette change repaints the borders); one edited in the UI is left alone. Delete it to reseed.
+- **niri config** (`modules/niri/`) is Dux's stock `niri.kdl` from the packaged release, so it always matches the installed shell. `config.kdl` gets one appended `include "user.kdl"`, and `dms/binds.kdl` gets Ghostty as the terminal. Everything personal is in `user.kdl` (hover focus, VPN bind, Ghostty blur). Alt+Tab is niri's own `recent-windows` switcher with previews, configured by Dux's stock file.
+- **Seeded fragments.** Dux's Settings UI rewrites `dms/{colors,outputs,cursor,layout,input,alttab}.kdl`, so activation copies them from `niri/dms-defaults/` and keeps a copy in `dms/.seeded/`. A fragment that still matches its seeded copy follows the repo default (so a palette change repaints the borders); one edited in the UI is left alone. Delete it to reseed.
 - **Dux Shell** (`modules/dms-shell.nix`) rewrites its own `settings.json`, so the repo owns only the theme file (`dms/themes/kiln.json`) and seeds settings on a fresh install; if the selected custom theme file no longer exists, activation repoints it to `kiln.json`. `DMS_DISABLE_MATUGEN=1` stops it re-colouring from the wallpaper, and the AiOverviewControl plugin is patched on every activation.
 - **Wallpapers** (`theme/wallpapers.nix`) are named collections fetched by hash (orangci/walls-catppuccin-mocha, Apeiros-46B/everforest-walls, AngelJumbo/gruvbox-wallpapers) into `~/Pictures/Wallpapers/<set>`. The wallpaper itself is picked in the Dux Shell UI.
 

@@ -1,6 +1,6 @@
 # Decision: Hyprland with Dux Shell
 
-Date: 2026-11-17. Supersedes [`caelestia.md`](caelestia.md). Hyprland is now the only compositor; niri and Caelestia were removed. The last Caelestia state is tagged `caelestia-hyprland`.
+Superseded by [`niri-dms.md`](niri-dms.md) (2026-12-03). Date: 2026-11-17. Supersedes [`caelestia.md`](caelestia.md). Hyprland is now the only compositor; niri and Caelestia were removed. The last Caelestia state is tagged `caelestia-hyprland`.
 
 ## Context
 
