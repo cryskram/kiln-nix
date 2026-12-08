@@ -100,12 +100,12 @@ let
     }:
     withDeps {
       inherit pname npmHash subdir;
-      version = "2.15.0";
+      version = "2.16.0";
       src = pkgs.fetchFromGitHub {
         owner = "juicesharp";
         repo = "rpiv-mono";
-        tag = "v2.15.0";
-        hash = "sha256-L+c/p6yhTDznxszJ8kkAxxGEWfizf5rFbXmiIGClWKg=";
+        tag = "v2.16.0";
+        hash = "sha256-HZOZ+OJXu+Czzt7Fypns9MXp4Lbkn5ae3WpXGnLkyGY=";
       };
       npmFlags = [
         "--omit=dev"
@@ -118,50 +118,48 @@ in
 {
   rpiv-ask-user-question = rpivExtension {
     pname = "rpiv-ask-user-question";
-    npmHash = "sha256-nHuFs+It4nKmGx1GzXViitP5yQ+c8FCnarv0cZS7qug=";
+    npmHash = "sha256-0XCSD1oNZpFBIXBy6w3HLpkZDnIs4HoKwSpwT/OxTkA=";
     subdir = "packages/rpiv-ask-user-question";
   };
 
   rpiv-todo = rpivExtension {
     pname = "rpiv-todo";
-    npmHash = "sha256-1uNyUxg2Jz4taMRSfxcormBCKEb1RkGoGrg4udXs9EA=";
+    npmHash = "sha256-+RH2EgqdyDUIJP9fah3/YoDCPHIBAvY7YFkVeVXyjgQ=";
     subdir = "packages/rpiv-todo";
   };
 
   pi-btw = plain {
     pname = "pi-btw";
-    version = "0.8.1";
+    version = "0.9.0";
     src = pkgs.fetchFromGitHub {
       owner = "dbachelder";
       repo = "pi-btw";
-      tag = "v0.8.1";
-      hash = "sha256-9jRpvNJEshd+p9+KDVzoPPtnVTvca71qFKd8fvF1DbI=";
+      tag = "v0.9.0";
+      hash = "sha256-YYN+pZ0WSlV35BlK7njGw0yULLg3q9u9xEJstu+PIX8=";
     };
-    # /btw:summarize cannot route the virtual `auto` model without extensions; drop once upstream fixes it.
-    patches = [ ../patches/pi-btw-summarize-router.patch ];
   };
 
   zentui = plain {
     pname = "pi-zentui";
-    version = "0.34.0";
+    version = "0.35.0";
     src = pkgs.fetchFromGitHub {
       owner = "lmilojevicc";
       repo = "pi-zentui";
-      tag = "v0.34.0";
-      hash = "sha256-gnjmEAV32NLuH/R8IsC/Pxh5YfOD8nMhFVm98IKqP5Y=";
+      tag = "v0.35.0";
+      hash = "sha256-FJvMyXYQKIG3vFz0xuzBJN3ryQcjTG0l9/cWq3Pvp8k=";
     };
   };
 
   pi-subagents = withDeps {
     pname = "pi-subagents";
-    version = "0.88.1";
+    version = "0.90.0";
     src = pkgs.fetchFromGitHub {
       owner = "nicobailon";
       repo = "pi-subagents";
-      tag = "v0.88.1";
-      hash = "sha256-t/IAZHTbIG1iFF+jq9tBm2jptfIYO2mLvn7WPb1I2Qc=";
+      tag = "v0.90.0";
+      hash = "sha256-I8vK89gZ2o6nTL3N0vvE2/BHJVGJMS4m/VspBlsGYvE=";
     };
-    npmHash = "sha256-EvE0kLCB56S0SJV83krTsQwk7vrrlYuwsh4iaD9YGfI=";
+    npmHash = "sha256-7ETX9ALUPfTfwaydrMBRKw9DIg6AyoqaXvFZvLg7BHg=";
     npmFlags = [
       "--omit=dev"
     ];

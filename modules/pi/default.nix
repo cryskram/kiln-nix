@@ -149,7 +149,11 @@ in
       ".pi/agent/brain".source = ../../pi/brain;
 
       # pi-btw builds its own resource loader, so the router must be loaded there explicitly.
-      ".pi/agent/btw.json".text = builtins.toJSON { extensions = [ "${jevRouter}" ]; };
+      # providerExtensions covers /btw:summarize, whose child is tool-free but still needs the virtual model route.
+      ".pi/agent/btw.json".text = builtins.toJSON {
+        extensions = [ "${jevRouter}" ];
+        providerExtensions = [ "${jevRouter}" ];
+      };
 
       ".pi/agent/web-search.json".text = builtins.toJSON {
         workflow = "none";
