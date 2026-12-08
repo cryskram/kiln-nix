@@ -55,12 +55,12 @@ let
     '';
     "outputs.kdl" = pkgs.writeText "outputs.kdl" ''
       output "eDP-1" {
-          scale 1
+          scale 1.1
       }
 
       output "HDMI-A-1" {
           mode "2560x1440@59.951"
-          scale 1
+          scale 1.1
       }
     '';
     "cursor.kdl" = pkgs.writeText "cursor.kdl" ''

@@ -9,6 +9,7 @@
     ./shell.nix
     ./sddm.nix
     ./docker.nix
+    ./incus.nix
     ./ollama.nix
     ./direnv.nix
     ./vpn.nix
