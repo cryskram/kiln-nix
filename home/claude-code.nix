@@ -93,4 +93,5 @@ in
   '';
 
   home.file.".claude/output-styles/sre-explain.md".source = ./claude/output-styles/sre-explain.md;
+  home.file.".claude/skills/pi-peer/SKILL.md".source = ./claude/skills/pi-peer/SKILL.md;
 }

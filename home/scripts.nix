@@ -24,6 +24,14 @@ in
       jq
       libnotify
     ] "")
+    # Claude <-> pi peer orchestration over herdr (see docs/decisions/claude-pi-orchestration.md).
+    # herdr comes from the user profile, like systemctl above.
+    (script "orch" [
+      python3
+      coreutils
+      findutils
+      gnused
+    ] "")
     (script "vpn-toggle" [
       jq
       fuzzel
