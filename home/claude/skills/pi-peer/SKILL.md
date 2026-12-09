@@ -15,7 +15,7 @@ Claude is the lead: owns decisions, review and anything ambiguous or risky. Pi d
    `orch wait "$RUN" 1800` with `run_in_background: true`.
 4. **On wake**, read exit code/line: `DONE` → `orch result "$RUN"` (≤40 lines; that is all you read). `QUESTION` → read `questions.md`, answer with `orch steer "$RUN" "<answer>"`. `BLOCKED`/`IDLE-NO-RESULT`/`TIMEOUT` → `orch peek "$RUN" 30` once, then steer or `orch close`.
 5. **Review** pi's output yourself before telling the user it is done (diff, tests). Pi's result is a claim, not evidence.
-6. `orch close "$RUN"` when finished. `orch prune` removes runs >7 days.
+6. **Always close the panes before your final summary:** run `orch reap` (closes every finished worker of yours; keeps ones still working or blocked), or `orch close "$RUN"` for one. Panes are never closed automatically, and a session that skips this leaves idle pi panes open. `orch prune` removes runs >7 days.
 
 ## Rules
 - **Token discipline:** never `herdr pane read` or paste pi's scrollback unless stuck; never copy big content into prompts, put it in brief.md. One-line prompts only.

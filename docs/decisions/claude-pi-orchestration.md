@@ -15,6 +15,7 @@ Date: 2026-12-09. Claude Code (lead) and pi on opencode-go (worker) run side by 
 - **Mailbox** outside every repo: `~/.local/state/orch/<cwd-slug>/<NN-topic>/{brief.md,result.md,questions.md}`, pruned after 7 days. The pi-side rules travel inside each brief, so pi's own config (a read-only home-manager file) is untouched.
 - **Wake-up:** Claude runs `orch wait` in the background and is woken for free; pi pings Claude only to ask a decision, and the ping queues until Claude's turn ends (tested).
 - **Tiling:** the first worker goes right of Claude; later ones split the largest worker pane along its longer side (a grid). A preference, not a rule: `--right` forces a split of the lead.
+- **Closing:** panes are never closed automatically (a finished worker stays steerable). `orch reap` closes this lead's workers that have a `result.md` and are idle/done, and keeps working or blocked ones; `orch result` hints when a pane is still open, and the skill makes `orch reap` the last step before the summary. Added after a session left two finished workers open (2026-12-09).
 - **Pi's own subagents** stay on the packaged `pi-subagents` (herdr sidebar metadata, `/subagents-fleet` inspector).
 
 ## Tradeoffs

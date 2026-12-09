@@ -181,6 +181,7 @@ cmd_result() {
   run_ok "$run"
   [ -f "$run/result.md" ] || die "no result.md yet"
   head -c 8000 "$run/result.md"
+  [ ! -f "$run/pane" ] || printf '\n(worker pane still open: orch close %s, or orch reap for all finished workers)\n' "$run"
 }
 cmd_peek() {
   local run="${1:-}"
@@ -198,6 +199,34 @@ cmd_close() {
   run_ok "$run"
   herdr pane close "$(cat "$run/pane")" >/dev/null && rm -f "$run/pane" && echo closed
   echo "reminder: if this run mattered, append 2-3 lines (summary only, no raw briefs) to the vault worklog + open-items."
+}
+# Close this lead's finished workers: result.md written and agent idle/done. Working or blocked
+# workers are kept. Stale pane markers (pane already closed by hand) are dropped silently.
+cmd_reap() {
+  local lead f d name st n=0 kept=0
+  lead=$(me)
+  for f in "$STATE"/*/*/pane; do
+    [ -f "$f" ] || continue
+    d=$(dirname "$f")
+    [ "$(cat "$d/lead" 2>/dev/null)" = "$lead" ] || continue
+    name=$(cat "$d/name" 2>/dev/null || true)
+    st=$(herdr agent get "$name" 2>/dev/null | jget 'd["result"]["agent"]["agent_status"]' 2>/dev/null || true)
+    if [ -z "$st" ]; then
+      rm -f "$f"
+      continue
+    fi
+    if [ -f "$d/result.md" ] && { [ "$st" = idle ] || [ "$st" = "done" ]; }; then
+      herdr pane close "$(cat "$f")" >/dev/null 2>&1 || true
+      rm -f "$f"
+      n=$((n + 1))
+      echo "reaped $name"
+    else
+      kept=$((kept + 1))
+      echo "kept $name (status $st, result.md: $([ -f "$d/result.md" ] && echo yes || echo no))"
+    fi
+  done
+  echo "reap: closed $n, kept $kept"
+  [ "$n" -eq 0 ] || echo "reminder: if these runs mattered, append 2-3 lines (summary only) to the vault worklog + open-items."
 }
 cmd_prune() {
   [ -d "$STATE" ] || exit 0
@@ -235,11 +264,12 @@ case "${1:-}" in
     shift
     cmd_close "$@"
     ;;
+  reap) cmd_reap ;;
   prune) cmd_prune ;;
   ls) cmd_ls ;;
   *)
     cat <<EOF
-orch me | new <topic> [--cwd D] <task on stdin> | spawn <run> [--down] | wait <run> [secs] | result <run> | peek <run> [n] | steer <run> <text> | close <run> | ls | prune
+orch me | new <topic> [--cwd D] <task on stdin> | spawn <run> [--down] | wait <run> [secs] | result <run> | peek <run> [n] | steer <run> <text> | close <run> | reap | ls | prune
 EOF
     ;;
 esac
