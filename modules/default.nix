@@ -17,5 +17,6 @@
     ./tailscale.nix
     ./ssh.nix
     ./android.nix
+    ./nix-ld.nix
   ];
 }
