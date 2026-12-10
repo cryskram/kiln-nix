@@ -16,6 +16,7 @@ window-rule {
 
 window-rule {
     match app-id=r#"^herdr-app$"#
+    opacity 0.88
     background-effect {
         blur true
     }
