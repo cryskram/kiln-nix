@@ -10,6 +10,7 @@
     ./sddm.nix
     ./docker.nix
     ./incus.nix
+    ./cron.nix
     ./ollama.nix
     ./direnv.nix
     ./vpn.nix
