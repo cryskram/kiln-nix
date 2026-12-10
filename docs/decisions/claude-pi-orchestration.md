@@ -16,6 +16,7 @@ Date: 2026-12-09. Claude Code (lead) and pi on opencode-go (worker) run side by 
 - **Wake-up:** Claude runs `orch wait` in the background and is woken for free; pi pings Claude only to ask a decision, and the ping queues until Claude's turn ends (tested).
 - **Tiling:** the first worker goes right of Claude; later ones split the largest worker pane along its longer side (a grid). A preference, not a rule: `--right` forces a split of the lead.
 - **Closing:** panes are never closed automatically (a finished worker stays steerable). `orch reap` closes this lead's workers that have a `result.md` and are idle/done, and keeps working or blocked ones; `orch result` hints when a pane is still open, and the skill makes `orch reap` the last step before the summary. Added after a session left two finished workers open (2026-12-09).
+- **herdr-app backend (added 2026-12-10):** `orch` also drives herdr-core terminals via `hc` when `$HC_TERMINAL_ID` is set; each run records its backend. Workers start with `hc run --bg --no-notify --outlive-parent pi`, wait via `hc wait` polled in 300s chunks (it exits 0 on timeout), and are placed with `herdr-app do terminal.keep` (best effort, no grid tiling).
 - **Pi's own subagents** stay on the packaged `pi-subagents` (herdr sidebar metadata, `/subagents-fleet` inspector).
 
 ## Tradeoffs

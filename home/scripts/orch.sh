@@ -1,5 +1,5 @@
-# orch — Claude <-> pi peer orchestration over herdr panes.
-# State lives outside repos: ~/.local/state/orch/<cwd-slug>/<NN-topic>/{brief.md,result.md,questions.md,pane,name,cwd}
+# orch — Claude <-> pi peer orchestration over herdr panes (TUI) or hc terminals (app).
+# State lives outside repos: ~/.local/state/orch/<cwd-slug>/<NN-topic>/{brief.md,result.md,questions.md,pane,name,cwd,backend}
 
 STATE="${ORCH_STATE:-$HOME/.local/state/orch}"
 PRUNE_DAYS="${ORCH_PRUNE_DAYS:-7}"
@@ -15,6 +15,17 @@ slug() {
   echo "--${p//\//-}--"
 }
 
+backend() {
+  if [ -n "${ORCH_BACKEND:-}" ]; then
+    echo "$ORCH_BACKEND"
+  elif [ -n "${HC_TERMINAL_ID:-}" ]; then
+    echo hc
+  else
+    echo herdr
+  fi
+}
+rbackend() { cat "$1/backend" 2>/dev/null || echo herdr; }
+
 # Resolve the lead (this Claude's) pane. $HERDR_PANE_ID and process ancestry are NOT trusted:
 # in resumed/forked sessions both can point at another pane (verified 2026-12-09).
 # Order: ORCH_LEAD_PANE override -> session-id match -> the single Claude pane in 'working'
@@ -22,6 +33,12 @@ slug() {
 me() {
   if [ -n "${ORCH_LEAD_PANE:-}" ]; then
     echo "$ORCH_LEAD_PANE"
+    return
+  fi
+  if [ "$(backend)" = hc ]; then
+    [ -n "${HC_TERMINAL_ID:-}" ] || die "HC_TERMINAL_ID unset (set ORCH_LEAD_PANE=<terminal address>)"
+    hc get "$HC_TERMINAL_ID" >/dev/null 2>&1 || die "terminal $HC_TERMINAL_ID not found"
+    echo "$HC_TERMINAL_ID"
     return
   fi
   local p
@@ -60,8 +77,10 @@ cmd_new() {
   n=$(printf '%02d' $((10#${max:-0} + 1)))
   local run="$base/$n-$topic"
   mkdir "$run" || die "run dir exists: $run"
-  local lead
+  local lead ping="herdr agent prompt"
   lead=$(me)
+  backend >"$run/backend"
+  [ "$(backend)" = hc ] && ping="hc send"
   echo "$cwd" >"$run/cwd"
   {
     cat <<EOF
@@ -74,7 +93,7 @@ work_dir: $cwd
 - Work in work_dir. Touch only files the Task names or clearly implies. Do not commit, push, deploy, or run destructive commands.
 - Write your final report to $run/result.md LAST (max 40 lines: outcome, files changed, how you verified, open questions). The lead is woken automatically when you go idle; do NOT ping on completion.
 - If you need a decision only the lead can make: write it to $run/questions.md, then run
-  herdr agent prompt $lead "pi $n-$topic needs a decision: $run/questions.md"
+  $ping $lead "pi $n-$topic needs a decision: $run/questions.md"
   then stop and wait. Ping for nothing else (it queues in the lead's input).
 - You may use your own subagents for parallel/side work; keep their output out of result.md except conclusions.
 - Be terse in result.md. Evidence over narrative.
@@ -86,17 +105,23 @@ EOF
   echo "$run"
 }
 
+mine_of() {
+  local f d out=""
+  for f in "$STATE"/*/*/pane; do
+    [ -f "$f" ] || continue
+    d=$(dirname "$f")
+    [ "$(cat "$d/lead" 2>/dev/null)" = "$1" ] && out+="$(cat "$f") "
+  done
+  echo "$out"
+}
+
 # Pick where the next worker goes: "<pane> <right|down>", or empty = split the lead.
 # Preference (not a rule): lead keeps the left; workers tile the rest. Among this lead's live
 # worker panes in the lead's tab, take the largest and split its longer side (a terminal cell is
 # ~2x taller than wide, so right if w >= 2h else down) -> workers fill out as a grid, not a column.
 pick_target() {
-  local lead="$1" mine="" f d p
-  for f in "$STATE"/*/*/pane; do
-    [ -f "$f" ] || continue
-    d=$(dirname "$f")
-    [ "$(cat "$d/lead" 2>/dev/null)" = "$lead" ] && mine+="$(cat "$f") "
-  done
+  local lead="$1" mine
+  mine=$(mine_of "$lead")
   [ -n "$mine" ] || return 0
   herdr pane layout --pane "$lead" | MINE="$mine" python3 -I -c '
 import sys,json,os
@@ -107,18 +132,8 @@ if ps:
     print(b["pane_id"], "right" if r["width"]>=2*r["height"] else "down")'
 }
 
-# --right forces a split of the lead (to its right); --down is accepted as a no-op alias for auto.
-cmd_spawn() {
-  local run="${1:-}" force=""
-  run_ok "$run"
-  shift || true
-  while [ $# -gt 0 ]; do case "$1" in --down) shift ;; --right)
-    force=right
-    shift
-    ;;
-  *) die "unknown arg $1" ;; esac done
-  local lead name cwd out pane target dir pick
-  lead=$(me)
+spawn_herdr() {
+  local run="$1" lead="$2" force="$3" name cwd out pane target dir pick
   name="pi-$(basename "$run")"
   cwd=$(cat "$run/cwd")
   target="$lead"
@@ -130,7 +145,6 @@ cmd_spawn() {
       dir="${pick#* }"
     }
   fi
-  echo "$lead" >"$run/lead"
   out=$(herdr pane split --pane "$target" --direction "$dir" --cwd "$cwd")
   pane=$(echo "$out" | jget 'd["result"]["pane"]["pane_id"]')
   case "$pane" in "${lead%%:*}":*) ;; *)
@@ -146,22 +160,95 @@ cmd_spawn() {
   echo "$pane" >"$run/pane"
   echo "$name" >"$run/name"
   herdr agent prompt "$name" "Read $run/brief.md and do exactly what it says." >/dev/null
-  echo "spawned $name in $pane (lead $lead)"
+}
+
+# hc names are 1-32 of a-z0-9-_ and unique among live terminals: truncate and end with a short hash of the run dir.
+spawn_hc() {
+  local run="$1" lead="$2" force="$3" name cwd out addr dir=right
+  name="$(printf '%s' "pi-$(basename "$run")" | cut -c1-26)-$(printf '%s' "$run" | cksum | cut -d' ' -f1 | tail -c 5)"
+  cwd=$(cat "$run/cwd")
+  [ "$force" = right ] || [ -z "$(mine_of "$lead")" ] || dir=down
+  out=$(hc run --bg --name "$name" --cwd "$cwd" --no-notify --outlive-parent pi "Read $run/brief.md and do exactly what it says.") || die "pi failed to start"
+  addr=$(echo "$out" | jget 'd["address"]')
+  echo "$addr" >"$run/pane"
+  echo "$name" >"$run/name"
+  herdr-app "do" terminal.keep --terminal "$addr" --place "$dir" >/dev/null 2>&1 || true
+}
+
+# --right forces a split of the lead (to its right); --down is accepted as a no-op alias for auto.
+cmd_spawn() {
+  local run="${1:-}" force=""
+  run_ok "$run"
+  shift || true
+  while [ $# -gt 0 ]; do case "$1" in --down) shift ;; --right)
+    force=right
+    shift
+    ;;
+  *) die "unknown arg $1" ;; esac done
+  local lead
+  lead=$(me)
+  echo "$lead" >"$run/lead"
+  case "$(rbackend "$run")" in
+    hc) spawn_hc "$run" "$lead" "$force" ;;
+    *) spawn_herdr "$run" "$lead" "$force" ;;
+  esac
+  echo "spawned $(cat "$run/name") in $(cat "$run/pane") (lead $lead)"
+}
+
+# hc wait exits 0 on timeout, so poll it in chunks until the deadline; sets st for cmd_wait.
+# It also reports idle at startup, before pi picks up the launch task: idle with no result/questions is re-polled ~30s.
+wait_hc() {
+  local addr="$1" t="$2" end out reason ended left idle=0
+  end=$((SECONDS + t))
+  while :; do
+    left=$((end - SECONDS))
+    [ "$left" -gt 0 ] || {
+      echo "TIMEOUT after ${t}s ($addr)"
+      exit 2
+    }
+    out=$(hc wait "$addr" --timeout $((left < 300 ? left : 300))) || {
+      echo "GONE $addr — run: orch peek <run>"
+      exit 5
+    }
+    reason=$(echo "$out" | jget 'd.get("reason") or ""')
+    st=$(echo "$out" | jget 'd.get("status") or ""')
+    ended=$(echo "$out" | jget 'd.get("ended")')
+    case "$reason" in
+      timeout) continue ;;
+      message)
+        [ -f "$QFILE" ] && [ ! -f "$RFILE" ] && return 0
+        continue
+        ;;
+    esac
+    [ "$st" = error ] && st=blocked
+    [ "$ended" = True ] && [ -z "$st" ] && st=exited
+    if [ "$st" = idle ] && [ ! -f "$RFILE" ] && [ ! -f "$QFILE" ] && [ "$idle" -lt 10 ]; then
+      idle=$((idle + 1))
+      sleep 3
+      continue
+    fi
+    return 0
+  done
 }
 
 # Block until the worker has run and gone idle/done/blocked. Run via run_in_background to be woken free.
 cmd_wait() {
   local run="${1:-}" t="${2:-1800}"
   run_ok "$run"
-  local name
+  local name st out
   name=$(cat "$run/name")
-  herdr agent wait "$name" --until working --timeout 15000 >/dev/null 2>&1 || true # avoid the idle-before-working race
-  local out st
-  out=$(herdr agent wait "$name" --until idle --until "done" --until blocked --timeout $((t * 1000)) 2>&1) || {
-    echo "TIMEOUT after ${t}s ($name)"
-    exit 2
-  }
-  st=$(echo "$out" | jget 'd["result"]["agent"]["agent_status"]')
+  QFILE="$run/questions.md"
+  RFILE="$run/result.md"
+  if [ "$(rbackend "$run")" = hc ]; then
+    wait_hc "$(cat "$run/pane")" "$t"
+  else
+    herdr agent wait "$name" --until working --timeout 15000 >/dev/null 2>&1 || true # avoid the idle-before-working race
+    out=$(herdr agent wait "$name" --until idle --until "done" --until blocked --timeout $((t * 1000)) 2>&1) || {
+      echo "TIMEOUT after ${t}s ($name)"
+      exit 2
+    }
+    st=$(echo "$out" | jget 'd["result"]["agent"]["agent_status"]')
+  fi
   [ "$st" = blocked ] && {
     echo "BLOCKED $name — run: orch peek $run"
     exit 3
@@ -176,6 +263,24 @@ cmd_wait() {
   fi
 }
 
+worker_state() {
+  local d="$1"
+  if [ "$(rbackend "$d")" = hc ]; then
+    hc get "$(cat "$d/pane")" 2>/dev/null | jget 'd["status"]["state"] if d.get("status") else d["state"]' 2>/dev/null || true
+  else
+    herdr agent get "$(cat "$d/name")" 2>/dev/null | jget 'd["result"]["agent"]["agent_status"]' 2>/dev/null || true
+  fi
+}
+worker_close() {
+  local d="$1"
+  if [ "$(rbackend "$d")" = hc ]; then
+    hc kill "$(cat "$d/pane")" >/dev/null 2>&1 || true
+    hc rm "$(cat "$d/pane")" >/dev/null
+  else
+    herdr pane close "$(cat "$d/pane")" >/dev/null
+  fi
+}
+
 cmd_result() {
   local run="${1:-}"
   run_ok "$run"
@@ -186,18 +291,22 @@ cmd_result() {
 cmd_peek() {
   local run="${1:-}"
   run_ok "$run"
-  herdr pane read "$(cat "$run/pane")" | tail -n "${2:-30}"
+  if [ "$(rbackend "$run")" = hc ]; then hc read "$(cat "$run/pane")" | tail -n "${2:-30}"; else
+    herdr pane read "$(cat "$run/pane")" | tail -n "${2:-30}"
+  fi
 }
 cmd_steer() {
   local run="${1:-}"
   shift
   run_ok "$run"
-  herdr agent prompt "$(cat "$run/name")" "$*" >/dev/null && echo sent
+  if [ "$(rbackend "$run")" = hc ]; then hc send "$(cat "$run/pane")" "$*" >/dev/null && echo sent; else
+    herdr agent prompt "$(cat "$run/name")" "$*" >/dev/null && echo sent
+  fi
 }
 cmd_close() {
   local run="${1:-}"
   run_ok "$run"
-  herdr pane close "$(cat "$run/pane")" >/dev/null && rm -f "$run/pane" && echo closed
+  worker_close "$run" && rm -f "$run/pane" && echo closed
   echo "reminder: if this run mattered, append 2-3 lines (summary only, no raw briefs) to the vault worklog + open-items."
 }
 # Close this lead's finished workers: result.md written and agent idle/done. Working or blocked
@@ -210,13 +319,13 @@ cmd_reap() {
     d=$(dirname "$f")
     [ "$(cat "$d/lead" 2>/dev/null)" = "$lead" ] || continue
     name=$(cat "$d/name" 2>/dev/null || true)
-    st=$(herdr agent get "$name" 2>/dev/null | jget 'd["result"]["agent"]["agent_status"]' 2>/dev/null || true)
+    st=$(worker_state "$d")
     if [ -z "$st" ]; then
       rm -f "$f"
       continue
     fi
-    if [ -f "$d/result.md" ] && { [ "$st" = idle ] || [ "$st" = "done" ]; }; then
-      herdr pane close "$(cat "$f")" >/dev/null 2>&1 || true
+    if [ -f "$d/result.md" ] && { [ "$st" = idle ] || [ "$st" = "done" ] || [ "$st" = finished ]; }; then
+      worker_close "$d" 2>/dev/null || true
       rm -f "$f"
       n=$((n + 1))
       echo "reaped $name"
