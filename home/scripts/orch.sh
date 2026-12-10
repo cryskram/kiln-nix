@@ -172,7 +172,10 @@ spawn_hc() {
   addr=$(echo "$out" | jget 'd["address"]')
   echo "$addr" >"$run/pane"
   echo "$name" >"$run/name"
-  herdr-app "do" terminal.keep --terminal "$addr" --place "$dir" >/dev/null 2>&1 || true
+  for _ in 1 2 3 4 5 6; do
+    herdr-app "do" terminal.keep --terminal "$addr" --place "$dir" >/dev/null 2>&1 && break
+    sleep 1
+  done
 }
 
 # --right forces a split of the lead (to its right); --down is accepted as a no-op alias for auto.
