@@ -13,3 +13,10 @@ window-rule {
         blur true
     }
 }
+
+window-rule {
+    match app-id=r#"^herdr-app$"#
+    background-effect {
+        blur true
+    }
+}
