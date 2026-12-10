@@ -18,6 +18,7 @@
     ./neovim.nix
     ./zed.nix
     ./herdr-core.nix
+    ./herdr-app.nix
   ];
 
   home.stateVersion = "26.05";
