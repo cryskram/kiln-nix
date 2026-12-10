@@ -17,6 +17,7 @@
     ./spicetify.nix
     ./neovim.nix
     ./zed.nix
+    ./herdr-core.nix
   ];
 
   home.stateVersion = "26.05";
