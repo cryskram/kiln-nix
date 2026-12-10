@@ -41,8 +41,18 @@ let
     };
   };
 
+  catppuccin = import ../theme/palettes/catppuccin.nix { flavour = "mocha"; };
+
   palettes = [
-    (import ../theme/palettes/catppuccin.nix { flavour = "mocha"; })
+    (
+      catppuccin
+      // {
+        colors = catppuccin.colors // {
+          background = catppuccin.colors.background-deep;
+          background-deep = catppuccin.colors.background-darkest;
+        };
+      }
+    )
     (import ../theme/palettes/everforest.nix)
     (import ../theme/palettes/gruvbox.nix)
     tokyoNight
