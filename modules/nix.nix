@@ -54,12 +54,14 @@
         inherit (unstable)
           pi-coding-agent
           herdr
+          t3code
           claude-code
           dux-shell
           quickshell
           ;
 
         opencode = final.callPackage ../pkgs/opencode2.nix { };
+        orca-ide = final.callPackage ../pkgs/orca-ide.nix { };
 
         # VSCode moved its bundled ripgrep; drop this once nixpkgs handles both layouts.
         vscode = prev.vscode.overrideAttrs (old: {

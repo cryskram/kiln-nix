@@ -1,7 +1,11 @@
 { lib, pkgs, ... }:
 {
+  programs.rex.enable = true;
+
   home.packages = with pkgs; [
     herdr
+    t3code
+    orca-ide
 
     tree
     file
