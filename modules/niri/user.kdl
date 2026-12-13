@@ -15,7 +15,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^herdr-app$"#
+    match app-id=r#"^(herdr-app|orca-ide)$"#
     opacity 0.88
     background-effect {
         blur true
