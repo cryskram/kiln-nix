@@ -4,7 +4,10 @@
 # attempts, so an unqualified `ssh` offers keys until the server hangs up with
 # "Too many authentication failures" — before it ever reaches the one that
 # works. Per-host `IdentitiesOnly` pins both the key and the attempt count.
-{ ... }:
+#
+# The config is copied, not symlinked: Orca's bwrap sandbox maps only uid 1000,
+# so root-owned store files show as `nobody` and ssh rejects a symlinked config.
+{ config, lib, ... }:
 {
   programs.ssh = {
     enable = true;
@@ -18,4 +21,10 @@
       };
     };
   };
+
+  home.file.".ssh/config".enable = false;
+  home.activation.sshConfigCopy = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run rm -f "$HOME/.ssh/config"
+    run install -m 600 ${config.home.file.".ssh/config".source} "$HOME/.ssh/config"
+  '';
 }

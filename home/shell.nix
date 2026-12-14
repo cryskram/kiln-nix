@@ -63,9 +63,13 @@ let
   };
 in
 {
+  # Orca runs in bwrap (no_new_privs), so setuid sudo can't work there; run0 goes via systemd/polkit.
+  home.sessionVariables.NH_ELEVATION_STRATEGY = "run0";
+
   programs.fish = {
     enable = true;
     shellAbbrs = {
+      sudo = "run0";
       g = "git";
       gs = "git status -sb";
       gc = "git commit";
