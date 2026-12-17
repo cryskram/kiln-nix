@@ -130,12 +130,12 @@ in
 
   pi-btw = plain {
     pname = "pi-btw";
-    version = "0.9.0";
+    version = "0.10.1";
     src = pkgs.fetchFromGitHub {
       owner = "dbachelder";
       repo = "pi-btw";
-      tag = "v0.9.0";
-      hash = "sha256-YYN+pZ0WSlV35BlK7njGw0yULLg3q9u9xEJstu+PIX8=";
+      tag = "v0.10.1";
+      hash = "sha256-ghxaDGfvbVBYhnYZXfrQCNE4hLIdmjugUqzR6GlTNdY=";
     };
   };
 
