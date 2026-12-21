@@ -36,6 +36,9 @@ in
     nixd
     nixfmt
     awscli2
+    kubectl
+    terraform
+    terragrunt
     google-cloud-sdk
     jq
     jdk17
