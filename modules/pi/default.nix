@@ -31,14 +31,14 @@ let
   };
 
   companySkills = map (path: "${home}/Projects/TAP/${path}") [
-    "claude-plugins/engineering/skills/backend/backend-coding-practices"
-    "claude-plugins/engineering/skills/qa/backend-to-qa"
-    "claude-plugins/engineering/skills/qa/web-to-qa"
-    "claude-plugins/engineering/skills/qa/mobile-to-qa"
-    "claude-plugins/engineering/skills/qa/generate-test-cases"
-    "claude-plugins/engineering/skills/qa/qa-signoff"
-    "claude-plugins/ultra-mariadb/skills/schema-reference"
-    "claude-plugins/ultra-mariadb/skills/query-patterns"
+    "misc/claude-plugins/engineering/skills/backend/backend-coding-practices"
+    "misc/claude-plugins/engineering/skills/qa/backend-to-qa"
+    "misc/claude-plugins/engineering/skills/qa/web-to-qa"
+    "misc/claude-plugins/engineering/skills/qa/mobile-to-qa"
+    "misc/claude-plugins/engineering/skills/qa/generate-test-cases"
+    "misc/claude-plugins/engineering/skills/qa/qa-signoff"
+    "misc/claude-plugins/ultra-mariadb/skills/schema-reference"
+    "misc/claude-plugins/ultra-mariadb/skills/query-patterns"
     "phoenix/skills/phoenix"
   ];
 in

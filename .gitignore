@@ -30,7 +30,7 @@ wg*.conf
 # Pi/OpenCode auth (outside repo, but ensure no accidental copy)
 .pi/
 .opencode/
-# Company skills — keep outside repo (TAP claude-plugins) but usable via pi extraArgs.
+# Company skills — keep outside repo (TAP misc/claude-plugins) but usable via pi extraArgs.
 # Repo-owned pi skills are tracked; everything else under pi/skills/ stays ignored.
 pi/skills/*
 !pi/skills/repo-understanding/
