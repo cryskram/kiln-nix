@@ -167,14 +167,14 @@ in
 
   pi-web-access = withDeps {
     pname = "pi-web-access";
-    version = "0.48.0";
+    version = "0.49.0";
     src = pkgs.fetchFromGitHub {
       owner = "nicobailon";
       repo = "pi-web-access";
-      tag = "v0.48.0";
-      hash = "sha256-kvxwqQzvUEvBU8URxTCe4hGbWiUa41TbsdtdiM6+GqE=";
+      tag = "v0.49.0";
+      hash = "sha256-9ObBLnQFzfvq/3s27RGeW+VXwaK5x5Sz9wI8ihLWpRw=";
     };
-    npmHash = "sha256-aOpdUfjjZ6QJBGV9vCk7iduNI7nYPV01c3umcMLXcNE=";
+    npmHash = "sha256-+Iew6/Y/qDr7h67JxVsiuS5lyLxQlpb5PfhFdvE7LMY=";
     npmFlags = [
       "--omit=dev"
     ];
