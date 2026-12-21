@@ -35,3 +35,8 @@ Prices per 1M tokens:
 - mimo-v2.6-pro is the strongest long-context model but runs at 49 t/s, so it is used for compaction summaries only.
 - Stuck loops stay on muse with more effort. claude-haiku-5-5 added a fifth model and a second tool-reliability profile for no measured coding gain; deepseek leaks tool calls as text, which is exactly what a stuck, tool-driven loop cannot afford.
 - gemini-4-argon leads raw benchmarks but at ~$0.028/req stays out of automatic routing.
+
+## Update (18 Dec 2026)
+
+- opencode-go retired `muse-spark-1.3-contributor` (HTTP 410 `ModelDeprecated`). The muse slot is now `muse-ember-1.1`, the replacement the API names; its list price is $0.07 in and $0.35 out. Sessions still pinned to spark move to ember.
+- Every other target still answers, and each is the newest of its line in the catalog. The only newer model in those lines is `glm-5.4`, which is not a flash model.

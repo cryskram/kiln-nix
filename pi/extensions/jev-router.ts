@@ -9,19 +9,20 @@ const STATUS_KEY = "jev-route";
 
 let turnSessionLevel: string | undefined;
 
-const MUSE = "muse-spark-1.3-contributor";
+const MUSE = "muse-ember-1.1";
 const MIMO_PRO = "mimo-v2.6-pro";
 const DEEPSEEK = "deepseek-v4.1-flash";
 const GLM_FLASH = "glm-5.3-flash";
 
 const SHORT: Record<string, string> = {
-	[MUSE]: "muse-1.3",
+	[MUSE]: "muse-ember",
 	[MIMO_PRO]: "mimo-2.6-pro",
 	[DEEPSEEK]: "deepseek-v4.1",
 	[GLM_FLASH]: "glm-5.3-flash",
 };
 
-const LEGACY_MIMO = "mimo-v2.6-flash";
+// Retired or replaced targets; sessions still pinned to one move to muse.
+const LEGACY = new Set(["mimo-v2.6-flash", "muse-spark-1.3-contributor"]);
 
 type TargetId = typeof MUSE | typeof MIMO_PRO | typeof DEEPSEEK | typeof GLM_FLASH;
 
@@ -465,7 +466,7 @@ export default function (pi: ExtensionAPI) {
 			const sticky = req.failed ?? req.previous;
 			if (req.reason !== "user" && sticky) {
 				const rawId = sticky.model.id as string;
-				const id = (rawId === LEGACY_MIMO ? MUSE : rawId) as TargetId;
+				const id = (LEGACY.has(rawId) ? MUSE : rawId) as TargetId;
 				const known: TargetId[] = [MUSE, MIMO_PRO, DEEPSEEK, GLM_FLASH];
 				if (sticky.model.provider === PROVIDER && known.includes(id)) {
 					return routeTo(req, ctx, id, req.state);
@@ -473,7 +474,7 @@ export default function (pi: ExtensionAPI) {
 			}
 
 			const prevTarget: TargetId | undefined = req.state?.target
-				? (req.state.target as string) === LEGACY_MIMO
+				? LEGACY.has(req.state.target as string)
 					? MUSE
 					: req.state.target
 				: undefined;
