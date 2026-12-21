@@ -78,6 +78,9 @@ in
     edit = protectedPaths;
 
     slack_delete_message = "ask";
+    bruno_delete_request = "ask";
+    bruno_remove_environment_variable = "ask";
+    bruno_remove_script = "ask";
   }
   // allow [
     "ask_user_question"
@@ -131,6 +134,13 @@ in
     "bruno_run_collection"
     "bruno_list_environments"
     "bruno_get_environment"
+    "bruno_list_folders"
+    "bruno_get_collection_stats"
+    "bruno_create_collection"
+    "bruno_write_request"
+    "bruno_move_request"
+    "bruno_add_test_script"
+    "bruno_set_environment_variable"
 
     "slack_channels_list"
     "slack_conversations_history"
