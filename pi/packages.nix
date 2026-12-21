@@ -130,12 +130,12 @@ in
 
   pi-btw = plain {
     pname = "pi-btw";
-    version = "0.10.1";
+    version = "0.11.0";
     src = pkgs.fetchFromGitHub {
       owner = "dbachelder";
       repo = "pi-btw";
-      tag = "v0.10.1";
-      hash = "sha256-ghxaDGfvbVBYhnYZXfrQCNE4hLIdmjugUqzR6GlTNdY=";
+      tag = "v0.11.0";
+      hash = "sha256-dh5J+C8b0WfxrezmjQWn2pjMGtubDLBAWC13+pmb8bY=";
     };
   };
 
@@ -152,14 +152,14 @@ in
 
   pi-subagents = withDeps {
     pname = "pi-subagents";
-    version = "0.90.0";
+    version = "0.91.0";
     src = pkgs.fetchFromGitHub {
       owner = "nicobailon";
       repo = "pi-subagents";
-      tag = "v0.90.0";
-      hash = "sha256-I8vK89gZ2o6nTL3N0vvE2/BHJVGJMS4m/VspBlsGYvE=";
+      tag = "v0.91.0";
+      hash = "sha256-OuqiWwfX6fuO5z1Bfimtv2mIvp8nAeCdeSPVGcCB+UE=";
     };
-    npmHash = "sha256-7ETX9ALUPfTfwaydrMBRKw9DIg6AyoqaXvFZvLg7BHg=";
+    npmHash = "sha256-HtS820GW6VYfM2BgtQS5QXNkyoZukEMY7vwLMllouoE=";
     npmFlags = [
       "--omit=dev"
     ];
