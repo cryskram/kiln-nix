@@ -8,13 +8,12 @@
 }:
 let
   version = "0.1.0";
-  rev = "97ff645ba8d578b7e6504fee1ac476d0c171086b";
 
   src = fetchFromGitHub {
     owner = "usebruno";
     repo = "bruno-mcp";
-    inherit rev;
-    hash = "sha256-DOLAgFE6RgBeQ+WR/XdiLKB5nNWT43rY3JqxZwJKelM=";
+    tag = "v${version}";
+    hash = "sha256-+hKmfKnI11kuOxqoKhSEw/tVa1gV0aLpl9rFc/cFsP0=";
   };
 
   nodeModules = stdenvNoCC.mkDerivation {
@@ -26,7 +25,7 @@ let
 
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-QOHCrhwH6BzHfpPtvGUN0geVMffAS3NBL1KLBMew1x0=";
+    outputHash = "sha256-vYVj+kPAdchkZBc/wlBj6VoDJSoT8Q9/tLIJokmVhCw=";
 
     dontFixup = true;
 
@@ -64,7 +63,9 @@ stdenvNoCC.mkDerivation {
   checkPhase = ''
     runHook preCheck
     export HOME="$TMPDIR"
-    node --experimental-vm-modules node_modules/jest/bin/jest.js --ci
+    # --inherit-env (unused in modules/pi/mcp.nix) needs a login shell, which the build sandbox lacks.
+    node --experimental-vm-modules node_modules/jest/bin/jest.js --ci \
+      --testNamePattern '^(?!.*are given to requests with --inherit-env)'
     runHook postCheck
   '';
 
