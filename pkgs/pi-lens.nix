@@ -7,16 +7,16 @@
   cacert,
 }:
 let
-  version = "4.4.4";
+  version = "4.6.2";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/pi-lens/-/pi-lens-${version}.tgz";
-    hash = "sha256-CW7PWQBzEnTCofetJSSeTvU6o6ys8SkUb3LZ6tsGVuo=";
+    hash = "sha256-ZWHeNoaPucTxvLS46fCTv57YL6/IrRoFG+Qivnn3fZk=";
   };
 
   lock = fetchurl {
     url = "https://raw.githubusercontent.com/apmantza/pi-lens/v${version}/package-lock.json";
-    hash = "sha256-dPKzIpMiJ60N/14RQ28BHpQxRbpQuCn9sx5gKGpy5d8=";
+    hash = "sha256-CvWBhh010f/CVor+rv8s6ncPCM2nu0crfVXr8J2Aoxc=";
   };
 
   nodeModules = stdenvNoCC.mkDerivation {
@@ -28,7 +28,7 @@ let
 
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-xN7/QGnj1XgVruy67T8bCO6h+e806NaRizadmxAUjw4=";
+    outputHash = "sha256-+wFQQhLgjucgVJYbtkpzHsgVfY4AGZTAVPDqcQ/kwsI=";
 
     dontFixup = true;
     sourceRoot = "package";
