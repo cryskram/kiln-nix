@@ -39,5 +39,10 @@ in
       procps
     ] vpnCommon)
     (script "vpn-status" [ jq ] vpnCommon)
+    (script "sec" [
+      sops
+      jq
+      gnugrep
+    ] "")
   ];
 }

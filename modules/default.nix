@@ -18,5 +18,6 @@
     ./ssh.nix
     ./android.nix
     ./nix-ld.nix
+    ./sops.nix
   ];
 }

@@ -1,0 +1,5 @@
+keys:
+  - &vageesh age1ex8l76c7c6jncew2p66lmq6jpu3v0k3urcms3sddrna5dtuel97qg4jn4r
+creation_rules:
+  - path_regex: secrets/secrets\.yaml$
+    age: *vageesh

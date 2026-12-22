@@ -5,12 +5,14 @@
 secrets/*
 !secrets/README.md
 !secrets/.gitkeep
+!secrets/secrets.yaml
 *.key
 *.pem
 *.age
 *.sops
 *.sops.yaml
 *.sops.yml
+!.sops.yaml
 # VPN
 *.ovpn
 *.conf.vpn
