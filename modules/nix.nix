@@ -54,7 +54,6 @@
         inherit (unstable)
           pi-coding-agent
           herdr
-          t3code
           claude-code
           dux-shell
           quickshell

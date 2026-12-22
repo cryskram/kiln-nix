@@ -14,7 +14,6 @@
 
   home.packages = with pkgs; [
     herdr
-    t3code
     orca-ide
 
     tree
