@@ -33,6 +33,7 @@ let
       umbriel_overview_type_to_launch_enabled = true;
       umbriel_overview_close_on_launch_enabled = true;
       screenshot.directory = "~/Pictures/Screenshots";
+      window_switcher.mru = true;
     };
 
     theme = {

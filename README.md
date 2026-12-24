@@ -8,7 +8,7 @@ Reproducible NixOS desktop and developer workstation: [Umbriel](https://github.c
 
 The Git repository is the single source of truth: clone it and rebuild on compatible hardware.
 
-- **Compositor:** Umbriel — scrolling, dwindle, master and stacking layouts, per-monitor workspaces, overview with live previews; niri stays installed as a fallback session
+- **Compositor:** Umbriel — scrolling, dwindle, master and stacking layouts, per-monitor workspaces, Alt+Tab switcher with previews; niri stays installed as a fallback session
 - **Shell:** Noctalia — bar, dock, launcher, control centre, notifications, lock, idle, wallpapers, screenshots
 - **Files:** Luciole (also the Open/Save dialog), yazi in the terminal
 - **Wallpapers:** curated Catppuccin, Everforest and Gruvbox collections, pinned by hash, in `~/Pictures/Wallpapers/<set>`
@@ -53,7 +53,7 @@ Umbriel's [packaged binds](https://docs.noctalia.dev/umbriel/keybinds/) apply, p
 | `Super` (tap) | launcher |
 | `Super+Shift+/` | show all keybinds |
 | `Super+Return`, `Super+E` | Ghostty, Luciole |
-| `Alt+Tab` / `Alt+Shift+Tab` | previous window / pick from previews of all windows |
+| `Alt+Tab` / `Alt+Shift+Tab` | window switcher with previews |
 | `Super+Q`, `Super+F`, `Super+M`, `Super+T` | close, fullscreen, maximise, toggle floating |
 | `Super+arrows` or `Super+HJKL` | focus; `Super+Shift+arrows` moves |
 | `Super+1..9`, `Super+Shift+1..9` | go to / move window to workspace |
@@ -67,8 +67,6 @@ Umbriel's [packaged binds](https://docs.noctalia.dev/umbriel/keybinds/) apply, p
 | `Super+X`, `Super+Alt+L`, `Super+Escape` | session menu, lock, quit Umbriel |
 | `Print`, `Shift+Print`, `Alt+Print`, `Super+Print` | region, full, window, annotated screenshot |
 | `Super+Alt+V` | VPN chooser |
-
-Hovering a fully visible window focuses it, so scrolling reaches it without a click.
 
 ## Development environments
 

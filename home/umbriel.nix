@@ -26,10 +26,6 @@ let
         natural_scroll = true;
         disable_while_typing = true;
       };
-      focus = {
-        follows_mouse = "sloppy";
-        follows_mouse_max_scroll = 0.0;
-      };
       cursor = {
         theme = tokens.cursor.name;
         inherit (tokens.cursor) size;
@@ -72,12 +68,11 @@ let
         allow_when_locked = true;
       };
 
-      # shortcut: 1.1.0 has no hold-to-cycle switcher; use window-switcher-hold once a release has it.
-      "Alt+Tab" = "window-focus-last";
-      "Alt+Shift+Tab" = once "overview-toggle spread";
+      "Alt+Tab" = once (shell "window-switcher hold");
+      "Alt+Shift+Tab" = once (shell "window-switcher hold reverse");
       "Mod+bracketleft" = "window-consume-or-expel-left";
       "Mod+bracketright" = "window-consume-or-expel-right";
-      "Mod+G" = once "workspace-set-layout toggle";
+      "Mod+G" = once "spawn layout-cycle";
 
       "Mod+Page_Down" = "workspace-next";
       "Mod+Page_Up" = "workspace-previous";

@@ -10,14 +10,14 @@ Date: 2026-12-24. Supersedes [`niri-dms.md`](niri-dms.md). The last niri + Dux S
 
 ## What
 
-- Umbriel 1.1.0, Noctalia 5.8.0, Luciole 1.2.0, Noctalia Greeter 1.7.3. Written fresh; nothing carried over from the Dux Shell setup except the tokens, wallpapers, monitor settings and hover focus.
+- Umbriel 1.1.0, Noctalia 5.8.0, Luciole 1.2.0, Noctalia Greeter 1.7.3. Written fresh; nothing carried over from the Dux Shell setup except the tokens, wallpapers and monitor settings.
 - Umbriel's packaged config is included and only differences are set.
 - swayidle, swaylock, fuzzel, wlogout, satty, Nautilus, File Roller, SDDM and Dux Shell are gone; Noctalia and Luciole cover them.
 - niri stays as a fallback session on its stock config, pointed at Ghostty and Noctalia.
 
 ## Tradeoffs
 
-- Umbriel 1.1.0 has no hold-to-cycle Alt+Tab switcher; it exists upstream but is unreleased.
+- Alt+Tab is Noctalia's switcher, because Umbriel 1.1.0 has none of its own.
 - Umbriel reached 1.0 on 2026-12-08, so expect bugs. [Issue 1306](https://github.com/noctalia-dev/umbriel/issues/1306) reports it exiting right after a greeter hands over; it has not happened here. Do not wrap `ExecStart` in a script to work around it: Umbriel only reports readiness when systemd starts it directly, and without that `graphical-session.target` and Noctalia never start.
 - Its portal does not support RemoteDesktop, so remote-control apps cannot drive the session.
 - Noctalia's plugins are fetched at runtime from its official repository, not pinned by Nix.
