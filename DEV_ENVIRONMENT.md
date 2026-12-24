@@ -282,7 +282,7 @@ Required applications:
 * IntelliJ IDEA
 * GoLand
 * Ghostty
-* Nautilus
+* Luciole
 * Yazi
 
 For applications that are not cleanly available through nixpkgs, use an appropriate declarative Nix-compatible packaging mechanism rather than falling back to random manual installations.

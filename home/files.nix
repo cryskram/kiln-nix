@@ -22,14 +22,15 @@ in
   };
 
   home.packages = with pkgs; [
-    nautilus
-    file-roller
+    luciole
     loupe
   ];
 
   xdg.mimeApps = {
     enable = true;
     associations.added = imageViewer;
-    defaultApplications = imageViewer;
+    defaultApplications = imageViewer // {
+      "inode/directory" = "dev.noctalia.luciole.desktop";
+    };
   };
 }

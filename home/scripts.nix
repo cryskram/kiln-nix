@@ -34,7 +34,7 @@ in
     ] "")
     (script "vpn-toggle" [
       jq
-      fuzzel
+      noctalia
       libnotify
       procps
     ] vpnCommon)

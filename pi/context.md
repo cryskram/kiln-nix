@@ -4,12 +4,12 @@ This is the runnable context for every pi session in this repo. Read it alongsid
 
 ## What this repo is
 
-Reproducible NixOS desktop/workstation: **niri + Dux Shell** (`modules/niri/`, `modules/dms-shell.nix`) — Catppuccin Mocha, Wayland-native, on `nixos-26.05`. The Git repo is the **single source of truth**; `nixos-rebuild` reproduces the system from `flake.nix`. See `README.md`, `ARCHITECTURE.md` (the why), `AGENTS.md`, and `RICE.md` for the visual spec.
+Reproducible NixOS desktop/workstation: **Umbriel + Noctalia** (`modules/desktop.nix`, `home/umbriel.nix`, `home/noctalia.nix`) — Catppuccin Mocha, Wayland-native, on `nixos-26.05`. The Git repo is the **single source of truth**; `nixos-rebuild` reproduces the system from `flake.nix`. See `README.md`, `ARCHITECTURE.md` (the why), `AGENTS.md`, and `RICE.md` for the visual spec.
 
 ## Stack & pins
 
-- **Nix:** `nixpkgs` `nixos-26.05`, `nixpkgs-unstable` (one imported instance; overlays `pi-coding-agent`, `opencode`, `herdr`, `claude-code`, `dux-shell`, `quickshell`), `home-manager` `release-26.05`, `pi` via `lukasl-dev/pi.nix`, `spicetify-nix`. The unstable overlay is `import nixpkgs-unstable { config = prev.config; }` — `.legacyPackages` carries nixpkgs' defaults and refuses unfree packages (`claude-code`).
-- **Compositor/shell:** niri with Dux Shell's stock `niri.kdl` (validated by `nix flake check`), Dux Shell, SDDM Astronaut, Catppuccin tokens (`theme/tokens.nix` selects a palette from `theme/palettes/` — the only place colours are defined).
+- **Nix:** `nixpkgs` `nixos-26.05`, `nixpkgs-unstable` (one imported instance; overlays `pi-coding-agent`, `opencode`, `herdr`, `claude-code`, `noctalia`, `noctalia-greeter`, `umbriel`, `luciole`), `home-manager` `release-26.05`, `pi` via `lukasl-dev/pi.nix`, `spicetify-nix`. The unstable overlay is `import nixpkgs-unstable { config = prev.config; }` — `.legacyPackages` carries nixpkgs' defaults and refuses unfree packages (`claude-code`).
+- **Compositor/shell:** Umbriel on its packaged config plus `home/umbriel.nix` (validated by `nix flake check`), Noctalia, Noctalia Greeter, Catppuccin tokens (`theme/tokens.nix` selects a palette from `theme/palettes/` — the only place colours are defined).
 - **Pi:** Declarative via `modules/pi/` (`default.nix` → `programs.pi.coding-agent`, `guard.nix` → permissions, `mcp.nix` → MCP servers): `pi/brain/APPEND_SYSTEM.md` → `--append-system-prompt`, `pi/brain/AGENTS.md` → global Pi context at `~/.pi/agent/AGENTS.md`, `pi/brain/` → shared lookup path `~/.pi/agent/brain/`, `pi/skills/` → `--skill`, `pi/extensions/*.ts` → `--extension`, `pi/themes/` → `--theme`. Office skills live outside the repo (`~/Projects/TAP/...`) via `extraArgs --skill` — do not duplicate. Quick `pi --list` should show `mcp-adapter, pi-btw, rpiv-*, zentui, pi-subagents, pi-web-access`.
 - **Dev:** `devenv` + `direnv` + Docker; language toolchains (Go/Java/Node/Python/Rust) and apps (Ghostty, Chrome, Slack, etc.) via `home/development.nix` + `applications.nix`.
 
@@ -17,8 +17,8 @@ Reproducible NixOS desktop/workstation: **niri + Dux Shell** (`modules/niri/`, `
 
 ```
 flake.nix / configuration.nix / hardware-configuration.nix
-modules/{nix,core,dms-shell,niri,sddm,vpn,...}.nix, modules/pi/  # system (modules/default.nix imports all)
-home/{niri,desktop,theme,shell,...}.nix, home/scripts/*.sh       # HM user (home/default.nix imports all)
+modules/{nix,core,desktop,vpn,...}.nix, modules/pi/             # system (modules/default.nix imports all)
+home/{umbriel,noctalia,desktop,theme,shell,...}.nix, home/scripts/*.sh       # HM user (home/default.nix imports all)
 theme/tokens.nix                                                 # palette + semantic colours
 pi/brain/{AGENTS,APPEND_SYSTEM,README}.md, pi/context.md, pi/skills/, pi/extensions/, pi/themes/  # Pi declarative
 dev/{shared,templates,company}/                               # personal devenvs (company stays detached)

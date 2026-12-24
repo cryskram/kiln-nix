@@ -1,8 +1,8 @@
-# Niri Desktop Rice Specification
+# Umbriel Desktop Rice Specification
 
 ## 0. Project Identity
 
-This repository defines a complete, reproducible NixOS desktop environment built around the Niri Wayland compositor.
+This repository defines a complete, reproducible NixOS desktop environment built around the Umbriel Wayland compositor.
 
 The project is simultaneously:
 
@@ -167,54 +167,18 @@ Typography must define:
 
 # 6. Desktop Architecture
 
-Niri is responsible for:
+Umbriel is responsible for windows, focus, workspaces, layouts, window rules and monitor configuration.
 
-* windows
-* focus
-* workspaces
-* layouts
-* window rules
-* monitor configuration
+Noctalia is responsible for the desktop UI: bar, dock, launcher, control center, notifications,
+wallpaper, idle and lock screen. Noctalia Greeter handles login, Luciole handles files.
 
-DankMaterialShell (on Quickshell) is responsible for:
-
-* desktop UI
-* panels
-* bar
-* system widgets
-* interactions
-* launcher, notifications, wallpaper, lock (cohesive shell)
-
-Other tools provide focused functionality where DMS defers (e.g. `fuzzel` as launcher fallback, `swaylock` as lock fallback).
-
-Conceptual stack:
-
-```text
-NixOS
-└── Wayland
-    └── Niri
-        ├── DankMaterialShell (Quickshell)
-        │   ├── bar / dock
-        │   ├── launcher
-        │   ├── notifications
-        │   ├── control center
-        │   ├── wallpaper
-        │   └── lock screen
-        └── desktop utilities
-```
-
-> Decision 2026-10-15: DankMaterialShell over Noctalia — see `docs/decisions/dank-material-shell.md` for alternatives and tradeoffs (supersedes the 2026-09-06 Noctalia decision).
+> Decision 2026-12-24: see `docs/decisions/umbriel-noctalia.md`.
 
 ---
 
 # 7. Desktop Shell
 
-Chosen technology:
-
-**DankMaterialShell** (built on Quickshell) — a cohesive, highly customizable Wayland shell.
-
-Hand-rolled Quickshell bar was prototyped and archived; DMS provides the same modular
-components as one integrated shell with fewer moving parts and r/unixporn polish out of the box.
+Chosen technology: **Noctalia**, one integrated native Wayland shell.
 
 The shell must be modular.
 

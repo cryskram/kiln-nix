@@ -3,11 +3,9 @@
     ./nix.nix
     ./core.nix
     ./pi
-    ./niri
-    ./dms-shell.nix
+    ./desktop.nix
     ./theme.nix
     ./shell.nix
-    ./sddm.nix
     ./docker.nix
     ./incus.nix
     ./cron.nix

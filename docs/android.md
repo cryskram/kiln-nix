@@ -40,10 +40,9 @@ ships `libawt_wlawt.so`, so `modules/android.nix` wraps the package with
 `-Dawt.toolkit.name=WLToolkit`. Verified with `DISPLAY` unset: the wizard opens
 as `app_id: jetbrains-studio`.
 
-`xwayland-satellite` is installed because Discord/Figma are still X11-only. niri
-(26.04+) spawns it from `PATH` **at startup** and exports `DISPLAY` to everything
-it launches later — so it needs one re-login, and shells opened before that point
-keep the old (DISPLAY-less) environment. Studio does not depend on it.
+`xwayland-satellite` is installed because Discord/Figma are still X11-only and the
+niri fallback session needs it. Umbriel starts its own Xwayland on demand. Studio
+does not depend on either.
 
 ## After switching (one-time, imperative)
 

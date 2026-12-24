@@ -1,18 +1,19 @@
 # kiln-nix
 
-Reproducible NixOS desktop and developer workstation: [niri](https://github.com/YaLTeR/niri) with [Dux Shell](https://github.com/duxlabs-dev/dux-shell) (formerly DankMaterialShell), themed Catppuccin Mocha, Wayland-only.
+Reproducible NixOS desktop and developer workstation: [Umbriel](https://github.com/noctalia-dev/umbriel) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell, themed Catppuccin Mocha, Wayland-only.
 
 ![NixOS](https://img.shields.io/badge/NixOS-26.05-blue?logo=nixos)
-![niri](https://img.shields.io/badge/compositor-niri-89b4fa)
-![Shell](https://img.shields.io/badge/shell-Dux%20Shell-504945)
+![Umbriel](https://img.shields.io/badge/compositor-Umbriel-89b4fa)
+![Shell](https://img.shields.io/badge/shell-Noctalia-504945)
 
 The Git repository is the single source of truth: clone it and rebuild on compatible hardware.
 
-- **Compositor:** niri 26.04 — scrolling columns, per-monitor workspaces, Alt+Tab switcher with previews; Dux Shell's stock config
-- **Shell:** Dux Shell — bar, launcher, control centre, notifications, lock, wallpapers, overview, display profiles
+- **Compositor:** Umbriel — scrolling, dwindle, master and stacking layouts, per-monitor workspaces, overview with live previews; niri stays installed as a fallback session
+- **Shell:** Noctalia — bar, dock, launcher, control centre, notifications, lock, idle, wallpapers, screenshots
+- **Files:** Luciole (also the Open/Save dialog), yazi in the terminal
 - **Wallpapers:** curated Catppuccin, Everforest and Gruvbox collections, pinned by hash, in `~/Pictures/Wallpapers/<set>`
 - **Theme:** Catppuccin Mocha from one set of tokens ([`theme/tokens.nix`](theme/tokens.nix)); palettes are swappable
-- **Login:** SDDM with the Astronaut theme
+- **Login:** Noctalia Greeter on greetd
 - **Workstation:** devenv + direnv, Docker, language toolchains, pi and OpenCode coding agents
 
 Docs: [`ARCHITECTURE.md`](ARCHITECTURE.md) (how and why) · [`AGENTS.md`](AGENTS.md) (working rules) · [`RICE.md`](RICE.md) (visual spec) · [`DEV_ENVIRONMENT.md`](DEV_ENVIRONMENT.md) · [`docs/decisions/`](docs/decisions/)
@@ -33,7 +34,7 @@ Requires NixOS 26.05 on x86_64 with flakes enabled. Built on Intel graphics at 1
 ```
 flake.nix            inputs, formatter, checks, the `nixos` system
 configuration.nix    host basics (boot, locale, audio, user)
-modules/             NixOS modules — nix, core, pi/, niri/, dms-shell, sddm, vpn, …
+modules/             NixOS modules — nix, core, pi/, desktop, vpn, …
 home/                Home Manager modules and scripts/
 theme/tokens.nix     colours, fonts, cursor, icons
 pi/                  pi extensions, skills, brain, themes, pinned packages
@@ -45,35 +46,29 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for details.
 
 ## Keybindings
 
-Dux Shell's [stock niri binds](https://github.com/duxlabs-dev/dux-shell/blob/master/core/internal/config/embedded/niri-binds.kdl) apply unchanged (`Super+Shift+/` shows them all); the essentials:
+Umbriel's [packaged binds](https://docs.noctalia.dev/umbriel/keybinds/) apply, plus the additions in [`home/umbriel.nix`](home/umbriel.nix). The essentials:
 
 | Bind | Action |
 |---|---|
-| `Alt+Tab` / `Alt+Shift+Tab` | window switcher with previews (`` Alt+` `` cycles the current app) |
-| `Super+Space` / `Alt+Space` | launcher / launcher bar |
-| `Super+T` / `Super+Return` | Ghostty |
-| `Super+Q`, `Super+F`, `Super+Shift+F`, `Super+Shift+T` | close, maximise column, fullscreen, toggle floating |
-| `Super+arrows` or `Super+HJKL` | focus; add `Shift` to move |
-| `Super+Page_Up/Down` | focus workspace up / down on this monitor |
-| `Super+1..9`, `Super+Shift+1..9` | go to / move column to workspace |
-| `Super+[` / `Super+]` | pull window into / push out of the neighbouring column |
-| `Super+R`, `Super+W` | cycle column width presets, toggle tabbed column |
-| `Super+Tab` / `Super+O` | overview |
-| `Super+A`, `Super+D`, `Super+M` | control centre, dashboard, media |
-| `Super+V`, `Super+Ctrl+N` | clipboard history, notifications |
-| `Super+Alt+L`, `Super+X` | lock, power menu |
-| `Print`, `Ctrl+Print`, `Alt+Print` | region, full, window screenshot |
-| `Super+P` | cycle display profiles |
-
-Added in [`modules/niri/user.kdl`](modules/niri/user.kdl):
-
-| Bind | Action |
-|---|---|
+| `Super` (tap) | launcher |
+| `Super+Shift+/` | show all keybinds |
+| `Super+Return`, `Super+E` | Ghostty, Luciole |
+| `Alt+Tab` / `Alt+Shift+Tab` | previous window / pick from previews of all windows |
+| `Super+Q`, `Super+F`, `Super+M`, `Super+T` | close, fullscreen, maximise, toggle floating |
+| `Super+arrows` or `Super+HJKL` | focus; `Super+Shift+arrows` moves |
+| `Super+1..9`, `Super+Shift+1..9` | go to / move window to workspace |
+| `Super+Page_Up/Down` | previous / next workspace; add `Shift` to take the column along |
+| `Super+Ctrl+arrows` | focus another monitor; add `Shift` to take the column along |
+| `Super+R`, `Super+W`, `Super+O` | cycle column width, tabbed column, overview |
+| `Super+[` / `Super+]` | move a window out of its stacked column, or into the neighbouring one |
+| `Super+G` | cycle layout: scrolling, dwindle, master, stacking |
+| `Super+Space`, `Super+Shift+Space` | toggle scratchpad, send window to it |
+| `Super+S`, `Super+V`, `Super+Y`, `Super+I` | control centre, clipboard, wallpaper, shell settings |
+| `Super+X`, `Super+Alt+L`, `Super+Escape` | session menu, lock, quit Umbriel |
+| `Print`, `Shift+Print`, `Alt+Print`, `Super+Print` | region, full, window, annotated screenshot |
 | `Super+Alt+V` | VPN chooser |
 
 Hovering a fully visible window focuses it, so scrolling reaches it without a click.
-
-Touchpad gestures are niri's built-ins: three-finger vertical swipe switches workspace, three-finger horizontal swipe scrolls the columns, four-finger vertical swipe opens the overview.
 
 ## Development environments
 

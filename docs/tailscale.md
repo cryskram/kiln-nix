@@ -49,10 +49,10 @@ tailscale ping <peer>     # reports whether that path is direct or via DERP
 | Script against it | `tailscale status --json \| jq -r '.Peer[] \| "\(.HostName) \(.TailscaleIPs[0]) \(.Online)"'` |
 | Debug | `tailscale ping <peer>`, `tailscale bugreport` |
 
-Also integrated into the fuzzel chooser (`vpn-toggle tailscale`, or pick
+Also integrated into the VPN chooser (`vpn-toggle tailscale`, or pick
 `tailscale (mesh VPN)` from `Super+Alt+V`) and `vpn-status` reports its state.
-Tailscale is not NetworkManager-managed, so it does **not** appear in DMS's VPN
-widget — that widget only lists `nmcli` connections.
+Tailscale is not NetworkManager-managed, so it does **not** appear in Noctalia's network
+panel — that only lists `nmcli` connections.
 
 ## SSH
 

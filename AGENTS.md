@@ -20,7 +20,7 @@ ARCHITECTURE.md
 
 The repository is public.
 
-The goal is a reproducible NixOS desktop: niri with Dux Shell (see `docs/decisions/niri-dms.md`).
+The goal is a reproducible NixOS desktop: Umbriel with Noctalia (see `docs/decisions/umbriel-noctalia.md`).
 
 ---
 
@@ -307,23 +307,14 @@ NixOS
 Home Manager
 → user configuration
 
-niri
+Umbriel
 → compositor/window management
 
-Quickshell
-→ desktop UI
+Noctalia
+→ desktop UI, launcher, notifications, lock screen, idle
 
-launcher
-→ application launching
-
-notification daemon
-→ notifications
-
-greeter
+Noctalia Greeter
 → login
-
-lock screen
-→ authentication lock
 
 PipeWire
 → audio
@@ -338,7 +329,7 @@ Avoid duplicate functionality.
 
 # 14. Compositor
 
-niri owns:
+Umbriel owns:
 
 * window management
 * focus
@@ -347,43 +338,18 @@ niri owns:
 * window rules
 * monitor behavior
 
-Do not implement window-management logic in Quickshell.
-
-niri's base config is Dux Shell's stock `niri.kdl`, taken unchanged from the packaged
-`pkgs.dux-shell` source. Personal changes go only in `modules/niri/user.kdl` and the seeded
-`dms/*.kdl` defaults in `modules/niri/default.nix`; never fork the stock files into the repo.
+Umbriel's base config is the one in its package. Personal changes go only in
+`home/umbriel.nix`; never copy the packaged file into the repo.
 
 ---
 
-# 15. Quickshell
+# 15. Noctalia
 
-Quickshell owns desktop presentation.
+Noctalia owns desktop presentation: bar, dock, launcher, control centre, notifications, lock and idle.
 
-Keep components modular.
-
-Prefer:
-
-```text
-Bar
-Workspace
-Window
-Clock
-CPU
-RAM
-GPU
-Temperature
-Network
-Audio
-Battery
-Bluetooth
-Media
-Calendar
-Notifications
-Power
-SystemPanel
-```
-
-Do not build a giant QML file.
+Change it in `home/noctalia.nix`. Its Settings window writes `~/.local/state/noctalia/settings.toml`,
+which wins over the repo, so move settings worth keeping into the module. Prefer built-in widgets,
+then official plugins, then community plugins.
 
 ---
 
@@ -586,7 +552,7 @@ Before adding a dependency:
 2. inspect existing capabilities
 3. determine whether NixOS/Home Manager already provides it
 4. consider maintenance cost
-5. consider Wayland/niri compatibility
+5. consider Wayland/Umbriel compatibility
 
 Do not install software simply because it is common in rice configurations.
 

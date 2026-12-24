@@ -16,6 +16,5 @@
   sops = {
     defaultSopsFile = ../secrets/secrets.yaml;
     age.keyFile = "/home/${user}/.config/sops/age/keys.txt";
-    secrets.example.owner = user;
   };
 }

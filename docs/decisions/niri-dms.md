@@ -1,6 +1,6 @@
 # niri + Dux Shell
 
-Date: 2026-12-03. Supersedes [`hyprland-dms.md`](hyprland-dms.md). niri is the only compositor; Hyprland and hyprshell were removed. The last Hyprland state is tagged `hyprland-dux`.
+Superseded by [`umbriel-noctalia.md`](umbriel-noctalia.md) (2026-12-24); the last state is tagged `niri-dux`. Date: 2026-12-03. Supersedes [`hyprland-dms.md`](hyprland-dms.md). niri is the only compositor; Hyprland and hyprshell were removed. The last Hyprland state is tagged `hyprland-dux`.
 
 ## Why
 

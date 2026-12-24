@@ -1,5 +1,5 @@
 {
-  description = "Reproducible NixOS desktop built around Niri";
+  description = "Reproducible NixOS desktop built around Umbriel and Noctalia";
 
   nixConfig = {
     extra-substituters = [
@@ -31,6 +31,12 @@
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Only its NixOS module is used: nixpkgs' version needs options 26.05 lacks.
+    noctalia-greeter = {
+      url = "github:noctalia-dev/noctalia-greeter/v1.7.3";
+      flake = false;
     };
 
     nix-index-database = {
@@ -91,23 +97,15 @@
         };
       };
 
-      checks.${system}.niri-config =
+      # Both config files run their program's own validator while building.
+      checks.${system}.desktop-config =
         let
-          nixos = self.nixosConfigurations.nixos.config;
-          files = pkgs.lib.filterAttrs (
-            name: _: pkgs.lib.hasPrefix "niri/" name
-          ) nixos.home-manager.users.${user}.xdg.configFile;
+          files = self.nixosConfigurations.nixos.config.home-manager.users.${user}.xdg.configFile;
         in
-        pkgs.runCommand "niri-config-validate" { nativeBuildInputs = [ nixos.programs.niri.package ]; } ''
-          export HOME=$TMPDIR/home XDG_RUNTIME_DIR=$TMPDIR
-          ${pkgs.lib.concatMapAttrsStringSep "\n" (name: file: ''
-            mkdir -p "$HOME/.config/$(dirname ${name})"
-            cp -rL --no-preserve=mode ${file.source} "$HOME/.config/${name}"
-          '') files}
-          cp -n $HOME/.config/niri/dms-defaults/* $HOME/.config/niri/dms/
-          niri validate -c $HOME/.config/niri/config.kdl
-          touch $out
-        '';
+        pkgs.linkFarm "desktop-config" {
+          umbriel = files."umbriel/config.toml".source;
+          noctalia = files."noctalia/config.toml".source;
+        };
 
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs user; };

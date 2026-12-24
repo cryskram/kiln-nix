@@ -4,6 +4,8 @@
     inputs.spicetify-nix.homeManagerModules.default
     inputs.nix-index-database.homeModules.nix-index
     ./desktop.nix
+    ./noctalia.nix
+    ./umbriel.nix
     ./theme.nix
     ./shell.nix
     ./files.nix

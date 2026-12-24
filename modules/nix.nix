@@ -55,8 +55,11 @@
           pi-coding-agent
           herdr
           claude-code
-          dux-shell
-          quickshell
+          noctalia
+          noctalia-greeter
+          umbriel
+          xdg-desktop-portal-umbriel
+          luciole
           ;
 
         opencode = final.callPackage ../pkgs/opencode2.nix { };
