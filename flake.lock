@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "ai-usagebar": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797809096,
+        "narHash": "sha256-Q7rv7SvbdzZRUkLvftaF4UaXhehMjH5YzcDtT3kuHEQ=",
+        "owner": "akitaonrails",
+        "repo": "ai-usagebar",
+        "rev": "73882ed20556e87ce74e93a7fa7a0e69be17ab10",
+        "type": "github"
+      },
+      "original": {
+        "owner": "akitaonrails",
+        "ref": "v1.62.0",
+        "repo": "ai-usagebar",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -255,6 +276,7 @@
     },
     "root": {
       "inputs": {
+        "ai-usagebar": "ai-usagebar",
         "home-manager": "home-manager",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",

@@ -48,6 +48,28 @@ let
       };
     };
 
+    layout.gap = 12;
+
+    appearance = {
+      corner_radius = 14;
+      blur = {
+        passes = 3;
+        radius = 6;
+        saturation = 1.25;
+      };
+      shadow = {
+        softness = 30;
+        offset_x = 0;
+        offset_y = 6;
+      };
+    };
+
+    animation = {
+      windows_in.scale = 0.85;
+      windows_out.scale = 0.9;
+      dim_unfocused.dim = 0.1;
+    };
+
     keybinds = {
       "Mod+Return" = once "spawn ghostty";
       "Mod+Shift+slash" = "cheatsheet-toggle";

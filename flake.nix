@@ -39,6 +39,12 @@
       flake = false;
     };
 
+    # CLI behind the bar's AI usage widget.
+    ai-usagebar = {
+      url = "github:akitaonrails/ai-usagebar/v1.62.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -34,6 +35,7 @@ let
       umbriel_overview_close_on_launch_enabled = true;
       screenshot.directory = "~/Pictures/Screenshots";
       window_switcher.mru = true;
+      panel.transparency_mode = "glass";
     };
 
     theme = {
@@ -48,7 +50,12 @@ let
       default.path = "${wallpaperDir}/${tokens.wallpapers}/${tokens.loginWallpaper}";
     };
 
+    notification.background_opacity = 0.8;
+    osd.background_opacity = 0.8;
+
     bar.main = {
+      background_opacity = 0.5;
+      capsule = true;
       start = [
         "launcher"
         "workspaces"
@@ -72,10 +79,39 @@ let
       ];
     };
 
-    widget = {
-      notes.type = "noctalia/notes:notes";
-      timer.type = "noctalia/timer:bar";
-    };
+    # A tint, not a solid fill: some widgets draw their own light or red text.
+    widget =
+      lib.recursiveUpdate
+        (lib.mapAttrs
+          (_: accent: {
+            capsule_fill = tokens.palette.${accent};
+            capsule_opacity = 0.25;
+            color = tokens.palette.${accent};
+          })
+          {
+            launcher = "purple";
+            active_window = "aqua";
+            clock = "purple";
+            media = "purple";
+            sysmon = "green";
+            timer = "orange";
+            notes = "yellow";
+            notifications = "orange";
+            network = "blue";
+            bluetooth = "blue";
+            volume = "aqua";
+            battery = "green";
+            control-center = "purple";
+            session = "red";
+            bar = "purple";
+          }
+        )
+        {
+          notes.type = "noctalia/notes:notes";
+          timer.type = "noctalia/timer:bar";
+          # The name the Settings window gave the AI usage widget.
+          bar.type = "felipeartur/ai-usagebar:bar";
+        };
 
     dock = {
       enabled = true;
@@ -101,13 +137,25 @@ let
       enabled = [
         "noctalia/notes"
         "noctalia/timer"
+        "felipeartur/ai-usagebar"
       ];
       auto_update = "official";
     };
   };
 in
 {
+  home.packages = [ inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+
   xdg.configFile = {
+    # Claude and OpenCode Go reuse their CLIs' logins; the rest have none here.
+    "ai-usagebar/config.toml".source = (pkgs.formats.toml { }).generate "ai-usagebar.toml" {
+      ui.primary = "anthropic";
+      anthropic.enabled = true;
+      opencode-go.enabled = true;
+      openai.enabled = false;
+      zai.enabled = false;
+      openrouter.enabled = false;
+    };
     "noctalia/config.toml".source = pkgs.runCommand "noctalia-config.toml" { } ''
       export HOME=$TMPDIR
       ${lib.getExe pkgs.noctalia} config validate ${settings}
