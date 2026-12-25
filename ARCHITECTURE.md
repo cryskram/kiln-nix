@@ -12,10 +12,10 @@ modules/                  NixOS modules (imported by modules/default.nix)
   nix.nix                 nix settings, GC, nixpkgs-unstable overlay
   core.nix                Home Manager wiring, session variables, desktop services
   pi/                     pi coding agent: default.nix (agent), guard.nix (permissions), mcp.nix (MCP servers)
-  desktop.nix             Umbriel, Noctalia, Noctalia Greeter, portals, niri fallback session
+  desktop.nix             Hyprland, Noctalia, Noctalia Greeter, portals
   theme, shell, docker, ollama, direnv, vpn, tailscale, ssh, android
 home/                     Home Manager modules (imported by home/default.nix)
-  umbriel.nix             compositor settings on top of the packaged config
+  hyprland/               Hyprland config (Lua), coloured from the tokens
   noctalia.nix            shell settings, palette, wallpapers
   scripts/*.sh            user scripts, built with writeShellApplication (shellcheck at build time)
 theme/                    tokens.nix (selects the active palette), palettes/ (catppuccin mocha/macchiato, everforest, gruvbox), wallpapers.nix (pinned collections)
@@ -29,29 +29,28 @@ dev/                      devenv fragments and project templates
 ## Nix
 
 - **Unstable packages** come from one overlay in `modules/nix.nix`. It uses `import nixpkgs-unstable { config = prev.config; }` rather than `legacyPackages`, because `legacyPackages` carries nixpkgs' default config and refuses unfree packages such as `claude-code`.
-- **`nix flake check`** builds the Umbriel and Noctalia configs, which run `umbriel config validate` and `noctalia config validate`. Noctalia only warns about unknown keys, so read its build log after editing.
+- **`nix flake check`** builds the Hyprland and Noctalia configs, which run `Hyprland --verify-config` and `noctalia config validate`. Noctalia only warns about unknown keys, so read its build log after editing.
 - **Formatting** is `nix fmt` (treefmt with nixfmt, Biome and shfmt).
 - **Rebuilds and GC** go through `nh` (`nh os switch`, flake path preset). Its weekly `nh clean` replaces `nix.gc`: it also removes stale `result`/direnv GC roots and always keeps the last 5 generations, so a quiet week never deletes every rollback.
 - **Ad-hoc tools** come from `nix-index-database` (prebuilt weekly index, no local `nix-index` run): `, <cmd>` runs a command from whichever package provides it, and fish's command-not-found names that package. Nothing is installed, unlike `nix profile`.
 
 ## Visual system
 
-`theme/palettes/*.nix` are the only places colours are defined, and `theme/tokens.nix` picks the active one. Each palette exports the same shape: `accents` (red…purple, exposed as `tokens.palette`), `colors` (roles such as `background`, `accent-primary`, `error`, plus the 16-slot ANSI list), and `apps` (GTK theme, icon colourway, cursor, Neovim colorscheme, pi theme, wallpaper set). Everything themed derives from it: Umbriel borders, Ghostty, fish, starship, the Claude Code status line, Spotify (spicetify), Sioyek, GTK/icons/cursor, Neovim, pi, and the Noctalia palette and greeter (roles in `theme/noctalia.nix`). bat and delta use the `base16` theme, so they follow the terminal palette instead of naming a theme.
+`theme/palettes/*.nix` are the only places colours are defined, and `theme/tokens.nix` picks the active one. Each palette exports the same shape: `accents` (red…purple, exposed as `tokens.palette`), `colors` (roles such as `background`, `accent-primary`, `error`, plus the 16-slot ANSI list), and `apps` (GTK theme, icon colourway, cursor, Neovim colorscheme, pi theme, wallpaper set). Everything themed derives from it: Hyprland's borders, Ghostty, fish, starship, the Claude Code status line, Spotify (spicetify), Sioyek, GTK/icons/cursor, Neovim, pi, and the Noctalia palette and greeter (roles in `theme/noctalia.nix`). bat and delta use the `base16` theme, so they follow the terminal palette instead of naming a theme.
 
 Apps whose theme is a user choice (Zed, VS Code, browsers) only get the theme made available, never selected btop is the middle case: it rewrites `btop.conf` from its own menu, so the repo owns only `btop/themes/kiln.theme` (generated from the palette) and seeds `btop.conf` once with `color_theme = "kiln"`. Picking another theme in btop sticks; staying on `kiln` follows palette switches. zathura and fzf have no theme picker, so their colours are owned outright.
 
-Blur is decorative: Umbriel's packaged rules blur windows and Noctalia's surfaces, and Ghostty's `background-opacity` lets it show through.
+Blur is decorative: Hyprland blurs translucent windows and Noctalia's surfaces, and Ghostty's `background-opacity` lets it show through.
 
 ## Desktop session
 
-Umbriel with Noctalia; why, and what came before, is in [`docs/decisions/umbriel-noctalia.md`](docs/decisions/umbriel-noctalia.md).
+Hyprland with Noctalia; why, and what came before, is in [`docs/decisions/hyprland-noctalia.md`](docs/decisions/hyprland-noctalia.md).
 
-- **Modules.** NixOS 26.05 has no modules for Umbriel or Noctalia, so `modules/desktop.nix` imports them from the `nixpkgs-unstable` input. The greeter uses its own project's module, because the unstable one sets `security.polkit.enablePkexecWrapper`, which 26.05 lacks. Drop these imports once the stable release has the modules.
-- **Umbriel** (`home/umbriel.nix`) includes the packaged `config.toml` and sets only differences, so upstream defaults follow package updates.
+- **Hyprland** (`home/hyprland/hyprland.lua`) is one Lua file, with colours and cursor filled in from the tokens. Its `bind` helper also fills the `Super+Shift+/` list. The session runs under UWSM, which starts Noctalia through `graphical-session.target`.
 - **Noctalia** (`home/noctalia.nix`) reads `~/.config/noctalia/config.toml`. Changes made in its Settings window go to `~/.local/state/noctalia/settings.toml` and win over the repo; delete a key there to return to the repo's value.
+- **Modules.** Noctalia's comes from the `nixpkgs-unstable` input, because NixOS 26.05 has none. The greeter uses its own project's module, because the unstable one sets `security.polkit.enablePkexecWrapper`, which 26.05 lacks. Drop these imports once the stable release has the modules.
 - **Idle and lock** belong to Noctalia: lock after 5 minutes, screen off 30 seconds later, and lock before sleep.
 - **App templates** are off except Luciole's, because Home Manager owns the other themed files.
-- **niri** is only a fallback session on its stock config, with the terminal, launcher and lock keys pointed at Ghostty and Noctalia.
 - **Wallpapers** (`theme/wallpapers.nix`) are named collections fetched by hash (orangci/walls-catppuccin-mocha, Apeiros-46B/everforest-walls, AngelJumbo/gruvbox-wallpapers) into `~/Pictures/Wallpapers/<set>`.
 
 ## Pi

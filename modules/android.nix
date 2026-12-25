@@ -38,7 +38,6 @@ in
     androidSdk.androidsdk
     pkgs.android-tools
     androidStudio
-    pkgs.xwayland-satellite
   ];
 
   environment.sessionVariables = {

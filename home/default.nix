@@ -5,7 +5,7 @@
     inputs.nix-index-database.homeModules.nix-index
     ./desktop.nix
     ./noctalia.nix
-    ./umbriel.nix
+    ./hyprland
     ./theme.nix
     ./shell.nix
     ./files.nix

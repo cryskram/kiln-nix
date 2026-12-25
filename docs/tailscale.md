@@ -51,7 +51,7 @@ tailscale ping <peer>     # reports whether that path is direct or via DERP
 
 Also integrated into the VPN chooser (`vpn-toggle tailscale`, or pick
 `tailscale (mesh VPN)` from `Super+Alt+V`) and `vpn-status` reports its state.
-Tailscale is not NetworkManager-managed, so it does **not** appear in Noctalia's network
+Tailscale is not NetworkManager-managed, so it does **not** appear in the shell's network
 panel — that only lists `nmcli` connections.
 
 ## SSH

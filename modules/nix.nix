@@ -57,8 +57,9 @@
           claude-code
           noctalia
           noctalia-greeter
-          umbriel
-          xdg-desktop-portal-umbriel
+          hyprland
+          hyprlandPlugins
+          xdg-desktop-portal-hyprland
           luciole
           ;
 

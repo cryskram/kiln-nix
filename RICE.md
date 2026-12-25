@@ -1,8 +1,8 @@
-# Umbriel Desktop Rice Specification
+# Hyprland Desktop Rice Specification
 
 ## 0. Project Identity
 
-This repository defines a complete, reproducible NixOS desktop environment built around the Umbriel Wayland compositor.
+This repository defines a complete, reproducible NixOS desktop environment built around the Hyprland Wayland compositor.
 
 The project is simultaneously:
 
@@ -167,12 +167,12 @@ Typography must define:
 
 # 6. Desktop Architecture
 
-Umbriel is responsible for windows, focus, workspaces, layouts, window rules and monitor configuration.
+Hyprland is responsible for windows, focus, workspaces, layouts, window rules and monitor configuration.
 
 Noctalia is responsible for the desktop UI: bar, dock, launcher, control center, notifications,
 wallpaper, idle and lock screen. Noctalia Greeter handles login, Luciole handles files.
 
-> Decision 2026-12-24: see `docs/decisions/umbriel-noctalia.md`.
+> Decision 2026-12-26: see `docs/decisions/hyprland-noctalia.md`.
 
 ---
 

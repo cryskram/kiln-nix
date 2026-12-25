@@ -1,5 +1,5 @@
 {
-  description = "Reproducible NixOS desktop built around Umbriel and Noctalia";
+  description = "Reproducible NixOS desktop built around Hyprland and Noctalia";
 
   nixConfig = {
     extra-substituters = [
@@ -103,13 +103,13 @@
         };
       };
 
-      # Both config files run their program's own validator while building.
+      # Both configs run their program's own validator while building.
       checks.${system}.desktop-config =
         let
           files = self.nixosConfigurations.nixos.config.home-manager.users.${user}.xdg.configFile;
         in
         pkgs.linkFarm "desktop-config" {
-          umbriel = files."umbriel/config.toml".source;
+          hyprland = files."hypr/hyprland.lua".source;
           noctalia = files."noctalia/config.toml".source;
         };
 

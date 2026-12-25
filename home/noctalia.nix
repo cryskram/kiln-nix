@@ -31,12 +31,12 @@ let
       font_family = tokens.fonts.ui;
       polkit_agent = true;
       launch_apps_as_systemd_services = true;
-      umbriel_overview_type_to_launch_enabled = true;
-      umbriel_overview_close_on_launch_enabled = true;
       screenshot.directory = "~/Pictures/Screenshots";
       window_switcher.mru = true;
       panel.transparency_mode = "glass";
     };
+
+    accessibility.ui_scale = 1.1;
 
     theme = {
       mode = "dark";
@@ -55,6 +55,7 @@ let
 
     bar.main = {
       background_opacity = 0.5;
+      scale = 1.1;
       capsule = true;
       start = [
         "launcher"

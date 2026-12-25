@@ -8,7 +8,6 @@ Physical-device workflow. No emulator, no NDK (deliberate — re-add in `modules
 - SDK licenses pre-accepted at build time (`accept_license`) — `flutter doctor --android-licenses` is unnecessary
 - `programs.adb.enable` (udev rules) is gone — systemd-uaccess covers USB adb
 - `android-studio` → `modules/android.nix` (wrapped, see below), `flutter` → `home/development.nix`
-- `xwayland-satellite` → `modules/android.nix`, for the remaining X11-only apps
 
 ## The SDK is a symlink overlay, not the store path
 
@@ -40,9 +39,7 @@ ships `libawt_wlawt.so`, so `modules/android.nix` wraps the package with
 `-Dawt.toolkit.name=WLToolkit`. Verified with `DISPLAY` unset: the wizard opens
 as `app_id: jetbrains-studio`.
 
-`xwayland-satellite` is installed because Discord/Figma are still X11-only and the
-niri fallback session needs it. Umbriel starts its own Xwayland on demand. Studio
-does not depend on either.
+Hyprland starts its own Xwayland for the X11-only apps (Discord, Figma). Studio does not depend on it.
 
 ## After switching (one-time, imperative)
 

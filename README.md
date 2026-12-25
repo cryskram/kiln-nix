@@ -1,14 +1,14 @@
 # kiln-nix
 
-Reproducible NixOS desktop and developer workstation: [Umbriel](https://github.com/noctalia-dev/umbriel) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell, themed Catppuccin Mocha, Wayland-only.
+Reproducible NixOS desktop and developer workstation: [Hyprland](https://hypr.land) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell, themed Catppuccin Mocha, Wayland-only.
 
 ![NixOS](https://img.shields.io/badge/NixOS-26.05-blue?logo=nixos)
-![Umbriel](https://img.shields.io/badge/compositor-Umbriel-89b4fa)
+![Hyprland](https://img.shields.io/badge/compositor-Hyprland-89b4fa)
 ![Shell](https://img.shields.io/badge/shell-Noctalia-504945)
 
 The Git repository is the single source of truth: clone it and rebuild on compatible hardware.
 
-- **Compositor:** Umbriel — scrolling, dwindle, master and stacking layouts, per-monitor workspaces, Alt+Tab switcher with previews; niri stays installed as a fallback session
+- **Compositor:** Hyprland — dwindle, master, scrolling and monocle layouts, one Lua file
 - **Shell:** Noctalia — bar, dock, launcher, control centre, notifications, lock, idle, wallpapers, screenshots
 - **Files:** Luciole (also the Open/Save dialog), yazi in the terminal
 - **Wallpapers:** curated Catppuccin, Everforest and Gruvbox collections, pinned by hash, in `~/Pictures/Wallpapers/<set>`
@@ -46,7 +46,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for details.
 
 ## Keybindings
 
-Umbriel's [packaged binds](https://docs.noctalia.dev/umbriel/keybinds/) apply, plus the additions in [`home/umbriel.nix`](home/umbriel.nix). The essentials:
+All binds are in [`home/hyprland/hyprland.lua`](home/hyprland/hyprland.lua); `Super+Shift+/` lists them. The essentials:
 
 | Bind | Action |
 |---|---|
@@ -55,16 +55,17 @@ Umbriel's [packaged binds](https://docs.noctalia.dev/umbriel/keybinds/) apply, p
 | `Super+Return`, `Super+E` | Ghostty, Luciole |
 | `Alt+Tab` / `Alt+Shift+Tab` | window switcher with previews |
 | `Super+Q`, `Super+F`, `Super+M`, `Super+T` | close, fullscreen, maximise, toggle floating |
-| `Super+arrows` or `Super+HJKL` | focus; `Super+Shift+arrows` moves |
-| `Super+1..9`, `Super+Shift+1..9` | go to / move window to workspace |
-| `Super+Page_Up/Down` | previous / next workspace; add `Shift` to take the column along |
-| `Super+Ctrl+arrows` | focus another monitor; add `Shift` to take the column along |
-| `Super+R`, `Super+W`, `Super+O` | cycle column width, tabbed column, overview |
-| `Super+[` / `Super+]` | move a window out of its stacked column, or into the neighbouring one |
-| `Super+G` | cycle layout: scrolling, dwindle, master, stacking |
-| `Super+Space`, `Super+Shift+Space` | toggle scratchpad, send window to it |
+| `Super+arrows` or `Super+HJKL` | focus; add `Shift` to move the window |
+| `Super+-` / `Super+=` | narrower / wider; add `Shift` for height |
+| `Super+W`, `Super+[` / `Super+]` | group windows as tabs, previous / next tab |
+| `Super+1..0`, `Super+Shift+1..0` | go to / move window to workspace |
+| `Super+Page_Up/Down` | previous / next workspace; add `Shift` to take the window along |
+| `Super+Ctrl+arrows` | focus another monitor; add `Shift` to take the window along |
+| `Super+G` | cycle layout: dwindle, master, scrolling, monocle |
+| `Super+O` | workspace overview |
+| `Super+Space`, `Super+Shift+Space` | toggle scratch area, send window to it |
 | `Super+S`, `Super+V`, `Super+Y`, `Super+I` | control centre, clipboard, wallpaper, shell settings |
-| `Super+X`, `Super+Alt+L`, `Super+Escape` | session menu, lock, quit Umbriel |
+| `Super+X`, `Super+Alt+L` | session menu, lock |
 | `Print`, `Shift+Print`, `Alt+Print`, `Super+Print` | region, full, window, annotated screenshot |
 | `Super+Alt+V` | VPN chooser |
 

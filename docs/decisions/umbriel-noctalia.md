@@ -1,6 +1,6 @@
 # Umbriel + Noctalia
 
-Date: 2026-12-24. Supersedes [`niri-dms.md`](niri-dms.md). The last niri + Dux Shell state is tagged `niri-dux`.
+Date: 2026-12-24. Superseded by [`hyprland-noctalia.md`](hyprland-noctalia.md) on 2026-12-26. Supersedes [`niri-dms.md`](niri-dms.md). The last niri + Dux Shell state is tagged `niri-dux`.
 
 ## Why
 

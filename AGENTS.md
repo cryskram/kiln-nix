@@ -20,7 +20,7 @@ ARCHITECTURE.md
 
 The repository is public.
 
-The goal is a reproducible NixOS desktop: Umbriel with Noctalia (see `docs/decisions/umbriel-noctalia.md`).
+The goal is a reproducible NixOS desktop: Hyprland with Noctalia (see `docs/decisions/hyprland-noctalia.md`).
 
 ---
 
@@ -307,7 +307,7 @@ NixOS
 Home Manager
 → user configuration
 
-Umbriel
+Hyprland
 → compositor/window management
 
 Noctalia
@@ -329,7 +329,7 @@ Avoid duplicate functionality.
 
 # 14. Compositor
 
-Umbriel owns:
+Hyprland owns:
 
 * window management
 * focus
@@ -338,8 +338,8 @@ Umbriel owns:
 * window rules
 * monitor behavior
 
-Umbriel's base config is the one in its package. Personal changes go only in
-`home/umbriel.nix`; never copy the packaged file into the repo.
+Its whole config is `home/hyprland/hyprland.lua`. Add binds through the `bind` helper, so that they
+appear in the shortcut list.
 
 ---
 
@@ -552,7 +552,7 @@ Before adding a dependency:
 2. inspect existing capabilities
 3. determine whether NixOS/Home Manager already provides it
 4. consider maintenance cost
-5. consider Wayland/Umbriel compatibility
+5. consider Wayland/Hyprland compatibility
 
 Do not install software simply because it is common in rice configurations.
 

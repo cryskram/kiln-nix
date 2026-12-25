@@ -1,4 +1,4 @@
-# Umbriel, Noctalia and its greeter; per-user settings live in home/umbriel.nix and home/noctalia.nix.
+# Hyprland, Noctalia and its greeter; per-user settings live in home/hyprland and home/noctalia.nix.
 {
   inputs,
   lib,
@@ -15,20 +15,17 @@ in
 {
   imports = [
     "${unstableModules}/programs/wayland/noctalia.nix"
-    "${unstableModules}/programs/wayland/umbriel.nix"
     "${inputs.noctalia-greeter}/nix/nixos-module.nix"
   ];
 
-  programs.umbriel.enable = true;
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
+
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
-  };
-
-  # Fallback session, in case Umbriel fails to start; its config is in home/umbriel.nix.
-  programs.niri = {
-    enable = true;
-    useNautilus = false;
   };
 
   services = {
@@ -36,12 +33,12 @@ in
     gnome.gnome-keyring.enable = true;
 
     displayManager = {
-      defaultSession = "umbriel";
+      defaultSession = "hyprland-uwsm";
       noctalia-greeter = {
         enable = true;
         package = pkgs.noctalia-greeter;
         settings = {
-          session.default = "Umbriel";
+          session.default = "Hyprland (uwsm-managed)";
           user.default = user;
           appearance = {
             scheme = "Synced";
@@ -73,9 +70,18 @@ in
     };
   };
 
-  # Umbriel's portal config already prefers Luciole for Open and Save dialogs.
-  xdg.portal.extraPortals = [
-    pkgs.luciole
-    pkgs.xdg-desktop-portal-gtk
-  ];
+  xdg.portal = {
+    extraPortals = [
+      pkgs.luciole
+      pkgs.xdg-desktop-portal-gtk
+    ];
+    config.hyprland = {
+      default = [
+        "hyprland"
+        "gtk"
+      ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+    };
+  };
 }

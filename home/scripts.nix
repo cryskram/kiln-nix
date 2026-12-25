@@ -32,11 +32,6 @@ in
       findutils
       gnused
     ] "")
-    (script "layout-cycle" [
-      umbriel
-      noctalia
-      gnused
-    ] "")
     (script "vpn-toggle" [
       jq
       noctalia
