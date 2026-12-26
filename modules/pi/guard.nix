@@ -6,6 +6,20 @@ let
   deny = rulesFor "deny";
   ask = rulesFor "ask";
 
+  # run0 is sudo here (home/shell.nix), but pi-guard does not unwrap it, so each rule is repeated behind it.
+  alsoBehindRun0 =
+    rules:
+    rules
+    // builtins.listToAttrs (
+      map (name: {
+        name = "run0 ${name}";
+        value = rules.${name};
+      }) (builtins.attrNames rules)
+    );
+
+  sqlDrop = "*[Dd][Rr][Oo][Pp][[:space:]]*";
+  sqlTruncate = "*[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee][[:space:]]*";
+
   protectedPaths = {
     "**" = "allow";
     "**/.ssh/**" = "deny";
@@ -27,51 +41,58 @@ in
     bash = {
       "*" = "allow";
     }
-    // deny [
-      "dd"
-      "mkfs"
-      "mkfs.ext2"
-      "mkfs.ext3"
-      "mkfs.ext4"
-      "mkfs.xfs"
-      "mkfs.btrfs"
-      "mkfs.fat"
-      "mkfs.vfat"
-      "dropdb"
-      "dropuser"
-      "psql *DROP*"
-      "psql *TRUNCATE*"
-      "mariadb *DROP*"
-      "mysql *DROP*"
-      "sqlite3 *DROP*"
-      "redis-cli *FLUSH*"
-    ]
-    // ask [
-      "rm -r*"
-      "rm -R*"
-      "rm -fr*"
-      "rm -fR*"
-      "rm --recursive*"
-      "git reset --hard"
-      "git clean -f*"
-      "git push -f"
-      "git push --force"
-      "chmod 777*"
-      "docker system prune*"
-      "docker volume prune*"
-      "docker volume rm*"
-      "docker rm -f*"
-      "kubectl delete*"
-      "terraform destroy*"
-      "terraform apply -auto-approve*"
-      "reboot"
-      "poweroff"
-      "halt"
-      "shutdown"
-      "systemctl reboot"
-      "systemctl poweroff"
-      "systemctl halt"
-    ];
+    // alsoBehindRun0 (
+      deny [
+        "dd"
+        "mkfs"
+        "mkfs.ext2"
+        "mkfs.ext3"
+        "mkfs.ext4"
+        "mkfs.xfs"
+        "mkfs.btrfs"
+        "mkfs.fat"
+        "mkfs.vfat"
+        "dropdb"
+        "dropuser"
+        "psql ${sqlDrop}"
+        "psql ${sqlTruncate}"
+        "mariadb ${sqlDrop}"
+        "mariadb ${sqlTruncate}"
+        "mysql ${sqlDrop}"
+        "mysql ${sqlTruncate}"
+        "sqlite3 ${sqlDrop}"
+        "redis-cli *[Ff][Ll][Uu][Ss][Hh]*"
+      ]
+      // ask [
+        "rm -r*"
+        "rm -R*"
+        "rm -[!-]*[rR]*"
+        "rm --recursive*"
+        "git reset --hard"
+        "git clean -f*"
+        "git clean -[!-]*f*"
+        "git clean --force*"
+        "git push -f"
+        "git push --force"
+        "chmod 777*"
+        "docker system prune*"
+        "docker volume prune*"
+        "docker volume rm*"
+        "docker rm -f*"
+        "kubectl delete*"
+        "terraform destroy*"
+        "terraform apply *auto-approve*"
+        "terragrunt destroy*"
+        "terragrunt *auto-approve*"
+        "reboot"
+        "poweroff"
+        "halt"
+        "shutdown"
+        "systemctl reboot"
+        "systemctl poweroff"
+        "systemctl halt"
+      ]
+    );
 
     read = "allow";
     write = protectedPaths;

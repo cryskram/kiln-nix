@@ -26,8 +26,7 @@ function publishStatus(ctx: { ui: { setStatus(key: string, text: string | undefi
 function pick(emails: string[], selector: string): string | undefined {
 	const value = selector.trim();
 	if (!value) return undefined;
-	const index = Number.parseInt(value, 10);
-	if (Number.isInteger(index) && index >= 1 && index <= emails.length) return emails[index - 1];
+	if (/^\d+$/.test(value)) return emails[Number(value) - 1];
 	return emails.find((email) => email === value) ?? emails.find((email) => email.startsWith(value));
 }
 
@@ -227,7 +226,6 @@ async function menu(ctx: ExtensionCommandContext): Promise<void> {
 					`${email} will be signed out of Pi. Google keeps the app authorized — revoke it in your Google account if you want that undone.`,
 				)
 			) {
-				setActive(emails.find((candidate) => candidate !== email) ?? "");
 				removeAccount(email);
 				ctx.ui.notify(`Removed ${email}.`, "info");
 				publishStatus(ctx);

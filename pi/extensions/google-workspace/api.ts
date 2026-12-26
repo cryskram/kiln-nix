@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { refreshAccessToken } from "./oauth.ts";
-import { loadAccounts, loadClient, saveAccounts, type AccountRecord } from "./store.ts";
+import { loadAccounts, loadClient, patchAccount, type AccountRecord } from "./store.ts";
 
 export const ENDPOINT = {
 	sheets: "https://sheets.googleapis.com/v4/spreadsheets",
@@ -50,26 +50,22 @@ export async function forceRefresh(email: string, signal?: AbortSignal): Promise
 	const task = (async () => {
 		const client = loadClient();
 		if (!client) throw new Error("No OAuth client configured. Run /google setup.");
-		const store = loadAccounts();
-		const record = store.accounts[email];
-		if (!record) throw new Error(`Unknown Google account "${email}".`);
+		const { record } = requireAccount(email);
 		if (!record.refreshToken) {
-			record.needsReauth = true;
-			saveAccounts(store);
+			patchAccount(email, { needsReauth: true });
 			throw new Error(`${email} has no refresh token. Run /google and re-authenticate that account.`);
 		}
 		try {
 			const tokens = await refreshAccessToken({ client, refreshToken: record.refreshToken, signal });
-			record.accessToken = tokens.access_token;
-			record.expiresAt = Date.now() + tokens.expires_in * 1000;
-			if (tokens.refresh_token) record.refreshToken = tokens.refresh_token;
-			if (tokens.scope) record.scopes = tokens.scope.split(" ");
-			record.needsReauth = false;
-			saveAccounts(store);
-			return record;
+			return patchAccount(email, {
+				accessToken: tokens.access_token,
+				expiresAt: Date.now() + tokens.expires_in * 1000,
+				...(tokens.refresh_token ? { refreshToken: tokens.refresh_token } : {}),
+				...(tokens.scope ? { scopes: tokens.scope.split(" ") } : {}),
+				needsReauth: false,
+			});
 		} catch (error) {
-			record.needsReauth = true;
-			saveAccounts(store);
+			if ((error as Error).cause === "invalid_grant") patchAccount(email, { needsReauth: true });
 			throw error;
 		}
 	})().finally(() => inflightRefresh.delete(email));
@@ -168,6 +164,10 @@ export type DriveFile = {
 	size?: string;
 };
 
+function escapeQuery(value: string): string {
+	return value.replace(/[\\']/g, "\\$&");
+}
+
 export function driveQuery(parts: {
 	name?: string;
 	mimeType?: string;
@@ -177,9 +177,9 @@ export function driveQuery(parts: {
 }): string {
 	const clauses: string[] = ["trashed = false"];
 	if (parts.raw) clauses.push(`(${parts.raw})`);
-	if (parts.name) clauses.push(`name = '${parts.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`);
-	if (parts.mimeType) clauses.push(`mimeType = '${parts.mimeType}'`);
-	if (parts.fullText) clauses.push(`fullText contains '${parts.fullText.replace(/'/g, "\\'")}'`);
+	if (parts.name) clauses.push(`name = '${escapeQuery(parts.name)}'`);
+	if (parts.mimeType) clauses.push(`mimeType ${parts.mimeType.endsWith("/") ? "contains" : "="} '${parts.mimeType}'`);
+	if (parts.fullText) clauses.push(`fullText contains '${escapeQuery(parts.fullText)}'`);
 	for (const parent of parts.parents ?? []) {
 		if (parent === "root") clauses.push("'root' in parents");
 		else clauses.push(`'${extractFileId(parent) ?? parent}' in parents`);

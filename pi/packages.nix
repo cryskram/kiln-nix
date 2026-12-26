@@ -6,14 +6,12 @@ let
       pname,
       version,
       src,
-      patches ? [ ],
     }:
     pkgs.stdenvNoCC.mkDerivation {
       inherit
         pname
         version
         src
-        patches
         ;
       installPhase = ''
         runHook preInstall

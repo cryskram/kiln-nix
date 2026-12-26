@@ -182,7 +182,7 @@ export default function (pi: ExtensionAPI) {
 				ctx.ui.notify("No stash history yet", "info");
 				return;
 			}
-			const labels = history.map((draft) => `${ago(draft.at)} · ${firstLine(draft.text)}`);
+			const labels = history.map((draft, index) => `${index + 1}. ${ago(draft.at)} · ${firstLine(draft.text)}`);
 			const picked = await ctx.ui.select("Stash history", labels);
 			if (picked === undefined) return;
 			const draft = history[labels.indexOf(picked)];

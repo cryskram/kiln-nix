@@ -65,7 +65,6 @@
           on-unmatched = "debug";
           excludes = [
             "flake.lock"
-            "patches/*"
             "home/fish/completions/*"
           ];
           formatter = {
@@ -97,15 +96,38 @@
         };
       };
 
-      # Both configs run their program's own validator while building.
-      checks.${system}.desktop-config =
-        let
-          files = self.nixosConfigurations.nixos.config.home-manager.users.${user}.xdg.configFile;
-        in
-        pkgs.linkFarm "desktop-config" {
-          hyprland = files."hypr/hyprland.lua".source;
-          noctalia = files."noctalia/config.toml".source;
-        };
+      checks.${system} = {
+        # Both configs run their program's own validator while building.
+        desktop-config =
+          let
+            files = self.nixosConfigurations.nixos.config.home-manager.users.${user}.xdg.configFile;
+          in
+          pkgs.linkFarm "desktop-config" {
+            hyprland = files."hypr/hyprland.lua".source;
+            noctalia = files."noctalia/config.toml".source;
+          };
+
+        pi-extensions =
+          let
+            pi = "${self.nixosConfigurations.nixos.pkgs.pi-coding-agent}/lib/node_modules/pi-monorepo";
+          in
+          pkgs.runCommand "pi-extensions-test"
+            {
+              nativeBuildInputs = [ pkgs.nodejs ];
+              PI_GUARD = self.packages.${system}.pi-guard;
+              GUARD_RULES = pkgs.writeText "guard.json" (builtins.toJSON (import ./modules/pi/guard.nix));
+            }
+            ''
+              cp -r ${./pi/extensions} extensions
+              mkdir -p node_modules/@earendil-works/pi-ai
+              ln -s ${pi} node_modules/@earendil-works/pi-coding-agent
+              echo 'export * from "${pi}/dist/core/extensions/pi-ai-extension-view.js";' \
+                >node_modules/@earendil-works/pi-ai/index.mjs
+              echo '{ "exports": "./index.mjs" }' >node_modules/@earendil-works/pi-ai/package.json
+              node --test extensions/tests/*.test.ts
+              touch $out
+            '';
+      };
 
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs user; };

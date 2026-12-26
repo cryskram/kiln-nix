@@ -1,5 +1,5 @@
 // client.json and accounts.json are always written with mode 0600.
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -33,8 +33,10 @@ export function accountsPath(): string {
 
 function writePrivate(path: string, text: string): void {
 	mkdirSync(googleDir(), { recursive: true, mode: 0o700 });
-	writeFileSync(path, text, { mode: 0o600 });
-	chmodSync(path, 0o600);
+	// Renamed into place: another pi session reading a half-written file would see no accounts and save that.
+	const tmp = `${path}.${process.pid}.tmp`;
+	writeFileSync(tmp, text, { mode: 0o600 });
+	renameSync(tmp, path);
 }
 
 function readJson(path: string): unknown {
@@ -96,6 +98,15 @@ export function upsertAccount(record: AccountRecord, options: { makeActive?: boo
 	if (options.makeActive || !store.active) store.active = record.email;
 	saveAccounts(store);
 	return store;
+}
+
+export function patchAccount(email: string, patch: Partial<AccountRecord>): AccountRecord {
+	const store = loadAccounts();
+	const record = store.accounts[email];
+	if (!record) throw new Error(`Unknown Google account "${email}".`);
+	Object.assign(record, patch);
+	saveAccounts(store);
+	return record;
 }
 
 export function setActive(email: string): AccountStore {

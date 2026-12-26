@@ -122,7 +122,7 @@ function autoSyncState(): { enabled: boolean; source: string } {
 	return { enabled: true, source: "default (on)" };
 }
 
-function loadConfig(cwd: string): { config: QuerionConfig | null; hint: string } {
+function loadConfig(): { config: QuerionConfig | null; hint: string } {
 	const env = process.env;
 
 	const envUrl = env.QUERION_URL && !isPlaceholder(env.QUERION_URL) ? normalizeUrl(env.QUERION_URL) : undefined;
@@ -179,7 +179,6 @@ function loadConfig(cwd: string): { config: QuerionConfig | null; hint: string }
 	const envFileCandidates = [
 		join(homedir(), "Projects", "querion", ".env"),
 		join(homedir(), "Projects", "querion", ".env.local"),
-		join(cwd, ".env"),
 	];
 
 	for (const candidate of envFileCandidates) {
@@ -563,7 +562,7 @@ async function pushSession(
 		return { entries: total, uploaded: 0, redactions: 0, skipped: true };
 	}
 
-	const server = opts && "status" in opts ? (opts.status ?? null) : await fetchServerStatus(config, envelope.header.id);
+	const server = opts?.status !== undefined ? opts.status : await fetchServerStatus(config, envelope.header.id);
 
 	let startIndex = 0;
 	if (server?.exists && server.entryCount > 0) {
@@ -741,7 +740,7 @@ async function runAutoSync(sessionKey: string, ctx: SyncCtx): Promise<void> {
 	try {
 		do {
 			state.queued = false;
-			const { config } = loadConfig(ctx.cwd);
+			const { config } = loadConfig();
 			if (!config) return;
 			await syncCurrentSession(config, ctx, { quiet: true });
 		} while (state.queued);
@@ -788,7 +787,7 @@ export default function (pi: ExtensionAPI) {
 		handler: async (args, ctx) => {
 			const parts = args.trim().split(/\s+/).filter(Boolean);
 			const subcommand = parts[0] ?? "current";
-			const { config, hint } = loadConfig(ctx.cwd);
+			const { config, hint } = loadConfig();
 
 			if (!config) {
 				ctx.ui.notify(`Querion is not configured. ${hint}`, "error");

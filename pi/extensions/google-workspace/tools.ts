@@ -1,4 +1,5 @@
 import { readFileSync, statSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { Type } from "@earendil-works/pi-ai";
 import { defineTool } from "@earendil-works/pi-coding-agent";
@@ -95,6 +96,10 @@ const NOTEBOOK_MIMES = new Set(["application/vnd.google.colaboratory", "applicat
 
 function text(value: string, details: Record<string, unknown>) {
 	return { content: [{ type: "text" as const, text: value }], details };
+}
+
+function localPath(path: string): string {
+	return path.replace(/^~(?=\/|$)/, homedir());
 }
 
 function sheetLink(id: string): string {
@@ -657,11 +662,12 @@ const driveExport = defineTool({
 			format: params.format,
 			signal,
 		});
-		const extension = extensionFor(mimeType, params.format);
+		const to = localPath(params.to);
+		const name = GOOGLE_NATIVE.has(file.mimeType) ? `${file.name}.${extensionFor(mimeType, params.format)}` : file.name;
 		const target =
-			params.to.endsWith("/") || statSync(params.to, { throwIfNoEntry: false })?.isDirectory()
-				? join(params.to, `${file.name}.${extension}`.replace(/[/\\]/g, "-"))
-				: params.to;
+			to.endsWith("/") || statSync(to, { throwIfNoEntry: false })?.isDirectory()
+				? join(to, name.replace(/[/\\]/g, "-"))
+				: to;
 		const written = writeLocalFile(target, bytes);
 		return text(`Exported ${file.name} → ${target} (${written} bytes, ${mimeType}).`, {
 			account: email,
@@ -841,20 +847,17 @@ const driveWrite = defineTool({
 			case "upload":
 			case "update_content": {
 				if (!params.local_path) throw new Error(`${params.action} needs local_path.`);
-				const size = statSync(params.local_path).size;
-				if (size > 200 * 1024 * 1024)
-					throw new Error(`${params.local_path} is ${size} bytes; this tool caps uploads at 200 MB.`);
+				const source = localPath(params.local_path);
+				const size = statSync(source).size;
+				if (size > 200 * 1024 * 1024) throw new Error(`${source} is ${size} bytes; this tool caps uploads at 200 MB.`);
 				const targetMime = params.convert_to
 					? { doc: MIME.doc, sheet: MIME.sheet, slides: MIME.slides }[params.convert_to]
 					: undefined;
 				const contentType =
-					params.mime_type ??
-					targetMime ??
-					UPLOAD_MIME[extname(params.local_path).toLowerCase()] ??
-					"application/octet-stream";
+					params.mime_type ?? UPLOAD_MIME[extname(source).toLowerCase()] ?? "application/octet-stream";
 
 				if (params.action === "upload") {
-					const name = params.name ?? basename(params.local_path);
+					const name = params.name ?? basename(source);
 					const parent = await folderId(params.parent);
 					const clash = await searchFiles({ email, query: driveQuery({ name }), pageSize: 2, signal });
 					if (clash.files?.length) {
@@ -866,18 +869,18 @@ const driveWrite = defineTool({
 					}
 					const metadata: Record<string, unknown> = { name };
 					if (parent) metadata.parents = [parent];
-					metadata.mimeType = contentType;
+					metadata.mimeType = targetMime ?? contentType;
 					const uploaded = await resumableUpload({
 						email,
-						bytes: readFileSync(params.local_path),
+						bytes: readFileSync(source),
 						contentType,
 						metadata,
 						signal,
 					});
-					return text(`Uploaded ${params.local_path} → "${uploaded.name}" (${uploaded.id}, ${contentType}).`, {
+					return text(`Uploaded ${source} → "${uploaded.name}" (${uploaded.id}, ${metadata.mimeType}).`, {
 						account: email,
 						fileId: uploaded.id,
-						mimeType: contentType,
+						mimeType: metadata.mimeType,
 					});
 				}
 
@@ -885,12 +888,12 @@ const driveWrite = defineTool({
 				const updated = await resumableUpload({
 					email,
 					fileId: target.id,
-					bytes: readFileSync(params.local_path),
-					contentType: params.mime_type ?? target.mimeType ?? contentType,
+					bytes: readFileSync(source),
+					contentType: params.mime_type ?? (GOOGLE_NATIVE.has(target.mimeType) ? contentType : target.mimeType),
 					metadata: params.name ? { name: params.name } : {},
 					signal,
 				});
-				return text(`Replaced the content of "${updated.name}" (${updated.id}) with ${params.local_path}.`, {
+				return text(`Replaced the content of "${updated.name}" (${updated.id}) with ${source}.`, {
 					account: email,
 					fileId: updated.id,
 					mimeType: updated.mimeType ?? null,

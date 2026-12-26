@@ -109,15 +109,15 @@ export async function openLoopback(state: string, preferredPort = 8765, attempts
 			res.writeHead(404).end("Not found");
 			return;
 		}
+		if (url.searchParams.get("state") !== state) {
+			reply("Ignored", "State mismatch — this tab was not opened by Pi.");
+			return;
+		}
 		const error = url.searchParams.get("error");
 		const code = url.searchParams.get("code");
 		if (error) {
 			reply("Sign-in failed", `Google returned <code>${error}</code>. You can close this tab.`);
 			settle?.reject(new Error(describeAuthError(error, url.searchParams.get("error_description"))));
-			return;
-		}
-		if (url.searchParams.get("state") !== state) {
-			reply("Ignored", "State mismatch — this tab was not opened by Pi.");
 			return;
 		}
 		if (!code) {
@@ -184,7 +184,7 @@ async function postToken(body: URLSearchParams, signal?: AbortSignal): Promise<T
 	});
 	const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
 	if (!response.ok) {
-		throw new Error(describeTokenError(payload));
+		throw new Error(describeTokenError(payload), { cause: payload.error });
 	}
 	return payload as unknown as TokenResponse;
 }

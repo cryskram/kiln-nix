@@ -89,7 +89,7 @@ def die(msg):
 
 
 def run(cmd, **kw):
-    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=REPO_ROOT, **kw)
 
 
 def latest_tag(owner, repo):
@@ -282,10 +282,6 @@ def capture_ext(text, ext):
     return text
 
 
-def version_tuple(v):
-    return tuple(int(p) if p.isdigit() else p for p in re.split(r"[.-]", v.lstrip("v")))
-
-
 def main():
     ap = argparse.ArgumentParser(
         description="Update pinned pi extensions in pi/packages.nix"
@@ -342,11 +338,13 @@ def main():
 
     if args.check:
         print("\nverifying pins by building each extension…")
+        failed = False
         for ext in EXTENSIONS:
             for name in ext.get("children", [ext["name"]]):
                 r = run(["nix", "build", "--no-link", f".#{name}"], timeout=1800)
+                failed = failed or r.returncode != 0
                 print(f"  {name:26s} {'ok' if r.returncode == 0 else 'FAILED'}")
-        sys.exit(0)
+        sys.exit(failed)
 
     if args.rehash:
         print("\nre-capturing npm hashes…")

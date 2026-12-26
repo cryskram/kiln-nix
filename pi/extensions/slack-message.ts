@@ -74,8 +74,8 @@ export function resolveAuth(): SlackAuth {
 	}
 
 	const appToken =
-		process.env.SLACK_MCP_XOXP_TOKEN ??
-		process.env.SLACK_MCP_XOXB_TOKEN ??
+		process.env.SLACK_MCP_XOXP_TOKEN ||
+		process.env.SLACK_MCP_XOXB_TOKEN ||
 		readSecretFile(join(dir, "slack-mcp-token"));
 	if (appToken) {
 		return {
