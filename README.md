@@ -81,7 +81,7 @@ Templates are standalone, so a copied project does not depend on this repository
 
 ## VPN and secrets
 
-Secrets never enter Git: `secrets/*` is ignored except its README. Tunnels are used through NetworkManager:
+Secrets never enter Git: `secrets/*` is ignored except its README and the sops-encrypted `secrets.yaml`. Tunnels are used through NetworkManager:
 
 ```bash
 nmcli connection import type wireguard file ~/kiln-nix/secrets/wg0.conf
@@ -95,7 +95,7 @@ See [`secrets/README.md`](secrets/README.md) and [`docs/tailscale.md`](docs/tail
 
 ```bash
 nix fmt                                   # nixfmt, biome, shfmt
-nix flake check                           # evaluation + validates the active compositor config
+nix flake check                           # evaluation, desktop config validation, pi extension tests
 nixos-rebuild dry-build --flake .#nixos
 sudo nixos-rebuild switch --flake .#nixos --accept-flake-config
 ```

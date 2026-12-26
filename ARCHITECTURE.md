@@ -14,7 +14,7 @@ modules/                  NixOS modules (imported by modules/default.nix)
   pi/                     pi coding agent: default.nix (agent), guard.nix (permissions), mcp.nix (MCP servers)
   desktop.nix             Hyprland, Noctalia, portals
   sddm.nix                login screen, coloured from the tokens
-  theme, shell, docker, ollama, direnv, vpn, tailscale, ssh, android
+  theme, shell, docker, incus, cron, ollama, direnv, vpn, tailscale, ssh, android, nix-ld, sops
 home/                     Home Manager modules (imported by home/default.nix)
   hyprland/               Hyprland config (Lua), coloured from the tokens
   noctalia.nix            shell settings, palette, wallpapers
@@ -30,7 +30,7 @@ dev/                      devenv fragments and project templates
 ## Nix
 
 - **Unstable packages** come from one overlay in `modules/nix.nix`. It uses `import nixpkgs-unstable { config = prev.config; }` rather than `legacyPackages`, because `legacyPackages` carries nixpkgs' default config and refuses unfree packages such as `claude-code`.
-- **`nix flake check`** builds the Hyprland and Noctalia configs, which run `Hyprland --verify-config` and `noctalia config validate`. Noctalia only warns about unknown keys, so read its build log after editing.
+- **`nix flake check`** builds the Hyprland and Noctalia configs, which run `Hyprland --verify-config` and `noctalia config validate`. Noctalia only warns about unknown keys, so read its build log after editing. It also runs `pi/extensions/tests/`: the Google extension against a stubbed network, and `guard.nix` through pi-guard's own matcher. Those tests import pi's `pi-ai-extension-view.js` as `pi-ai`, because pi's extension loader makes the same substitution.
 - **Formatting** is `nix fmt` (treefmt with nixfmt, Biome and shfmt).
 - **Rebuilds and GC** go through `nh` (`nh os switch`, flake path preset). Its weekly `nh clean` replaces `nix.gc`: it also removes stale `result`/direnv GC roots and always keeps the last 5 generations, so a quiet week never deletes every rollback.
 - **Ad-hoc tools** come from `nix-index-database` (prebuilt weekly index, no local `nix-index` run): `, <cmd>` runs a command from whichever package provides it, and fish's command-not-found names that package. Nothing is installed, unlike `nix profile`.
@@ -70,7 +70,8 @@ The agent is configured in `modules/pi/default.nix` through pi.nix's `programs.p
 
 pi-guard matches tool names exactly and takes the **last** matching rule; settings are serialised sorted, so `*` (bash) and `**` (paths) act as catch-alls. A tool with no rule falls through to `ask`, which **blocks** headless runs (subagents, `pi -p`). The rule set is therefore complete: every tool any extension or MCP server registers is listed. When adding an extension or MCP server, add its tools (`/guard list` shows the effective policy; MCP direct tools are named `<server>_<tool>`).
 
-- Bash rules match the command name exactly and glob the remaining tokens, so database clients are listed by name (`psql *DROP*`). `dd` is denied outright because no glob reliably matches its `of=` path.
+- pi-guard looks inside `sudo`, `env`, `bash -c` and similar, but not `run0`, so each deny/ask rule is repeated with a `run0` prefix.
+- Bash rules match the command name exactly and glob the remaining tokens, so database clients are listed by name (`psql`, `mysql`, …). `dd` is denied outright because no glob reliably matches its `of=` path.
 - Path rules use `**`, not `*`: a single `*` does not cross `/`.
 - Reads are deliberately unrestricted; writes and edits are blocked for keys, `.env` files and `secrets/`.
 - `ast_grep_replace` writes through an array parameter that path rules cannot see.
