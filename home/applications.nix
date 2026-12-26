@@ -145,7 +145,6 @@ in
       "application/pdf" = [
         "sioyek.desktop"
         "org.pwmt.zathura-pdf-mupdf.desktop"
-        "org.gnome.Evince.desktop"
       ];
     };
     defaultApplications = {

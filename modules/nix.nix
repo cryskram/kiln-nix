@@ -13,7 +13,6 @@
         "nix-command"
         "flakes"
       ];
-      accept-flake-config = true;
       auto-optimise-store = true;
       trusted-users = [
         "root"

@@ -22,6 +22,10 @@ fi
 source_profile="$AWS_PROFILE"
 target_profile="${AWS_STS_TARGET_PROFILE:-default}"
 unset AWS_PROFILE AWS_SESSION_TOKEN
+if [[ "$source_profile" == "$target_profile" ]]; then
+  echo "✗ AWS_PROFILE and the target profile are both '$source_profile'; set AWS_STS_TARGET_PROFILE to another name in $config" >&2
+  exit 1
+fi
 
 mfa_device="arn:aws:iam::${AWS_ACCOUNT_ID}:mfa/${AWS_MFA_USER}"
 domain="$AWS_CODEARTIFACT_DOMAIN"

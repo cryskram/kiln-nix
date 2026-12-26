@@ -6,7 +6,7 @@ key() { jq -rn --arg k "$1" '[$k] | tojson'; }
 
 case "${1:-edit}" in
   edit) sops "$file" ;;
-  ls) grep -oE '^[A-Za-z0-9_]+:' "$file" | grep -vx 'sops:' | tr -d : ;;
+  ls) grep -oE '^[A-Za-z0-9_.-]+:' "$file" | grep -vx 'sops:' | tr -d : ;;
   get) sops decrypt --extract "$(key "$2")" "$file" ;;
   set)
     value="${3:-}"

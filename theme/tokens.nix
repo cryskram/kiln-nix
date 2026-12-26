@@ -22,14 +22,10 @@ rec {
 
   fonts = {
     ui = "Inter";
-    display = "Rubik";
-    icons = "Material Symbols Rounded";
     mono = "JetBrains Mono";
     size = {
-      xs = 9;
       sm = 10;
       md = 11;
-      lg = 13;
     };
   };
 

@@ -188,5 +188,8 @@ print(f"  imported {count} cookies into figma-linux")
 PY
 
 echo
-echo "done. start figma-linux; it should open your workspace directly."
-[[ $DRY -eq 1 ]] && echo "(dry run: nothing was changed)"
+if [[ $DRY -eq 1 ]]; then
+  echo "(dry run: nothing was changed)"
+else
+  echo "done. start figma-linux; it should open your workspace directly."
+fi

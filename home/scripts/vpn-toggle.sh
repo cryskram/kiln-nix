@@ -59,5 +59,9 @@ case "$target" in
   tailscale) toggle_tailscale ;;
   proton-gui) launch_proton_gui ;;
   proton) toggle_tunnel proton ;;
-  *) toggle_tunnel wg0 ;;
+  wg0) toggle_tunnel wg0 ;;
+  *)
+    echo "usage: vpn-toggle [wg0|proton|proton-gui|tailscale]" >&2
+    exit 1
+    ;;
 esac

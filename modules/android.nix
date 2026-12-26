@@ -18,7 +18,7 @@ let
   # Studio writes into the SDK while creating projects, so it gets a writable overlay of symlinks into the store SDK.
   sdkOverlay = "${config.users.users.${user}.home}/Android/Sdk";
 
-  # There is no XWayland session here, so Studio's JBR must use its Wayland AWT toolkit.
+  # Studio's JBR defaults to XWayland; this selects its native Wayland AWT toolkit.
   androidStudio = pkgs.symlinkJoin {
     name = "android-studio-wayland";
     paths = [ pkgs.android-studio ];
