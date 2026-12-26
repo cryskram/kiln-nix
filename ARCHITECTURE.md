@@ -12,7 +12,8 @@ modules/                  NixOS modules (imported by modules/default.nix)
   nix.nix                 nix settings, GC, nixpkgs-unstable overlay
   core.nix                Home Manager wiring, session variables, desktop services
   pi/                     pi coding agent: default.nix (agent), guard.nix (permissions), mcp.nix (MCP servers)
-  desktop.nix             Hyprland, Noctalia, Noctalia Greeter, portals
+  desktop.nix             Hyprland, Noctalia, portals
+  sddm.nix                login screen, coloured from the tokens
   theme, shell, docker, ollama, direnv, vpn, tailscale, ssh, android
 home/                     Home Manager modules (imported by home/default.nix)
   hyprland/               Hyprland config (Lua), coloured from the tokens
@@ -36,7 +37,7 @@ dev/                      devenv fragments and project templates
 
 ## Visual system
 
-`theme/palettes/*.nix` are the only places colours are defined, and `theme/tokens.nix` picks the active one. Each palette exports the same shape: `accents` (red…purple, exposed as `tokens.palette`), `colors` (roles such as `background`, `accent-primary`, `error`, plus the 16-slot ANSI list), and `apps` (GTK theme, icon colourway, cursor, Neovim colorscheme, pi theme, wallpaper set). Everything themed derives from it: Hyprland's borders, Ghostty, fish, starship, the Claude Code status line, Spotify (spicetify), Sioyek, GTK/icons/cursor, Neovim, pi, and the Noctalia palette and greeter (roles in `theme/noctalia.nix`). bat and delta use the `base16` theme, so they follow the terminal palette instead of naming a theme.
+`theme/palettes/*.nix` are the only places colours are defined, and `theme/tokens.nix` picks the active one. Each palette exports the same shape: `accents` (red…purple, exposed as `tokens.palette`), `colors` (roles such as `background`, `accent-primary`, `error`, plus the 16-slot ANSI list), and `apps` (GTK theme, icon colourway, cursor, Neovim colorscheme, pi theme, wallpaper set). Everything themed derives from it: Hyprland's borders, Ghostty, fish, starship, the Claude Code status line, Spotify (spicetify), Sioyek, GTK/icons/cursor, Neovim, pi, SDDM, and the Noctalia palette (roles in `theme/noctalia.nix`). bat and delta use the `base16` theme, so they follow the terminal palette instead of naming a theme.
 
 Apps whose theme is a user choice (Zed, VS Code, browsers) only get the theme made available, never selected btop is the middle case: it rewrites `btop.conf` from its own menu, so the repo owns only `btop/themes/kiln.theme` (generated from the palette) and seeds `btop.conf` once with `color_theme = "kiln"`. Picking another theme in btop sticks; staying on `kiln` follows palette switches. zathura and fzf have no theme picker, so their colours are owned outright.
 
@@ -48,7 +49,7 @@ Hyprland with Noctalia; why, and what came before, is in [`docs/decisions/hyprla
 
 - **Hyprland** (`home/hyprland/hyprland.lua`) is one Lua file, with colours and cursor filled in from the tokens. Its `bind` helper also fills the `Super+Shift+/` list. The session runs under UWSM, which starts Noctalia through `graphical-session.target`.
 - **Noctalia** (`home/noctalia.nix`) reads `~/.config/noctalia/config.toml`. Changes made in its Settings window go to `~/.local/state/noctalia/settings.toml` and win over the repo; delete a key there to return to the repo's value.
-- **Modules.** Noctalia's comes from the `nixpkgs-unstable` input, because NixOS 26.05 has none. The greeter uses its own project's module, because the unstable one sets `security.polkit.enablePkexecWrapper`, which 26.05 lacks. Drop these imports once the stable release has the modules.
+- **Modules.** Noctalia's comes from the `nixpkgs-unstable` input, because NixOS 26.05 has none. Drop the import once the stable release has the module.
 - **Idle and lock** belong to Noctalia: lock after 5 minutes, screen off 30 seconds later, and lock before sleep.
 - **App templates** are off except Luciole's, because Home Manager owns the other themed files.
 - **Wallpapers** (`theme/wallpapers.nix`) are named collections fetched by hash (orangci/walls-catppuccin-mocha, Apeiros-46B/everforest-walls, AngelJumbo/gruvbox-wallpapers) into `~/Pictures/Wallpapers/<set>`.

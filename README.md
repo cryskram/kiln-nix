@@ -13,7 +13,7 @@ The Git repository is the single source of truth: clone it and rebuild on compat
 - **Files:** Luciole (also the Open/Save dialog), yazi in the terminal
 - **Wallpapers:** curated Catppuccin, Everforest and Gruvbox collections, pinned by hash, in `~/Pictures/Wallpapers/<set>`
 - **Theme:** Catppuccin Mocha from one set of tokens ([`theme/tokens.nix`](theme/tokens.nix)); palettes are swappable
-- **Login:** Noctalia Greeter on greetd
+- **Login:** SDDM with the Astronaut theme
 - **Workstation:** devenv + direnv, Docker, language toolchains, pi and OpenCode coding agents
 
 Docs: [`ARCHITECTURE.md`](ARCHITECTURE.md) (how and why) · [`AGENTS.md`](AGENTS.md) (working rules) · [`RICE.md`](RICE.md) (visual spec) · [`DEV_ENVIRONMENT.md`](DEV_ENVIRONMENT.md) · [`docs/decisions/`](docs/decisions/)

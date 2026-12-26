@@ -313,7 +313,7 @@ Hyprland
 Noctalia
 → desktop UI, launcher, notifications, lock screen, idle
 
-Noctalia Greeter
+SDDM
 → login
 
 PipeWire

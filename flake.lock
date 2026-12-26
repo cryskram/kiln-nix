@@ -234,23 +234,6 @@
         "type": "github"
       }
     },
-    "noctalia-greeter": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797257044,
-        "narHash": "sha256-Q6zDDUanMwSYgIL3VQfwHMN7pnUv/VYac1R3uCHFVYo=",
-        "owner": "noctalia-dev",
-        "repo": "noctalia-greeter",
-        "rev": "559bb9691e0ead9fecc19a7e6bc3dcb176ee10bf",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "ref": "v1.7.3",
-        "repo": "noctalia-greeter",
-        "type": "github"
-      }
-    },
     "pi": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -281,7 +264,6 @@
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "noctalia-greeter": "noctalia-greeter",
         "pi": "pi",
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix"

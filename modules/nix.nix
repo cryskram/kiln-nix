@@ -56,7 +56,6 @@
           herdr
           claude-code
           noctalia
-          noctalia-greeter
           hyprland
           hyprlandPlugins
           xdg-desktop-portal-hyprland

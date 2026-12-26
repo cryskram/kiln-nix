@@ -33,12 +33,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Only its NixOS module is used: nixpkgs' version needs options 26.05 lacks.
-    noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter/v1.7.3";
-      flake = false;
-    };
-
     # CLI behind the bar's AI usage widget.
     ai-usagebar = {
       url = "github:akitaonrails/ai-usagebar/v1.62.0";

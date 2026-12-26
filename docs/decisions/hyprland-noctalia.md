@@ -12,7 +12,7 @@ Date: 2026-12-26. Supersedes [`umbriel-noctalia.md`](umbriel-noctalia.md); its l
 ## What
 
 - Hyprland 0.57 with one Lua file of our own. The binds follow the Umbriel ones.
-- Noctalia, its greeter and Luciole as before.
+- Noctalia and Luciole as before. SDDM with the Astronaut theme is back as the login screen, because the user preferred its look to Noctalia's greeter.
 - Umbriel, Caelestia and niri are gone; there is no fallback session. Recover by booting an older generation.
 
 ## Tradeoffs

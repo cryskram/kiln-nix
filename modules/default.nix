@@ -4,6 +4,7 @@
     ./core.nix
     ./pi
     ./desktop.nix
+    ./sddm.nix
     ./theme.nix
     ./shell.nix
     ./docker.nix
