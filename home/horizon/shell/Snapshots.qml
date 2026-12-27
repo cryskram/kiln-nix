@@ -1,14 +1,17 @@
 import QtQuick
-import Quickshell.Wayland
+import Quickshell
+import Quickshell.Io
 
-// niri cannot show a hidden window's contents, so this keeps a small picture of each window from
-// when it last came to rest on screen, or the map was hovered. In memory only, never on disk.
+// niri cannot show a hidden window's contents, so this keeps a small picture of each window from when
+// it last came to rest on screen, or the map was hovered. They live in the runtime folder, which is
+// memory, not disk. grim takes them, because Quickshell's own capture crashes the shell (quickshell#1094).
 Item {
     id: root
     property var screen
     property bool covered
     property var shots: ({})
-    property var held: ({})
+    property int count: 0
+    readonly property string folder: Quickshell.env("XDG_RUNTIME_DIR") + "/horizon-shots"
     readonly property string output: screen?.name ?? ""
     readonly property bool clear: !covered && !Ui.locked && Ui.panel === "" && !Niri.overview && Notices.popups.length === 0
 
@@ -37,57 +40,36 @@ Item {
     readonly property string places: tiles.map(t => [t.id, t.x, t.y, t.w, t.h].map(Math.round).join()).join(" ")
 
     function take() {
-        if (clear && !grab.running) {
-            view.captureFrame();
-            grab.restart();
-        }
+        if (!clear || grab.running || tiles.length === 0)
+            return;
+        count++;
+        grab.wanted = tiles.map(t => t.id);
+        grab.command = ["sh", "-c", `dir=$1 n=$2; shift 2; umask 077; mkdir -p "$dir"
+            while [ $# -gt 0 ]; do
+                (grim -s 0.4 -t jpeg -q 85 -g "$2" "$dir/$1-$n.jpg" && find "$dir" -name "$1-*.jpg" ! -name "$1-$n.jpg" -delete) &
+                shift 2
+            done; wait`, "sh", folder, String(count),
+            ...tiles.reduce((all, t) => all.concat(String(t.id), Math.round(screen.x + t.x) + "," + Math.round(screen.y + t.y) + " " + Math.round(t.w) + "x" + Math.round(t.h)), [])];
+        grab.running = true;
     }
 
-    width: screen?.width ?? 0
-    height: screen?.height ?? 0
     onPlacesChanged: rest.restart()
 
     Timer { id: rest; interval: 900; onTriggered: root.take() }
-    Timer {
+
+    Process {
         id: grab
-        interval: 140
-        onTriggered: {
-            if (!view.hasContent || !root.clear)
-                return;
-            for (let i = 0; i < crops.count; i++) {
-                const crop = crops.itemAt(i), info = root.tiles[i];
-                crop?.grabToImage(result => {
-                    root.held[info.id] = result;
-                    const next = {};
-                    for (const id in root.shots)
-                        if (Niri.windows[id])
-                            next[id] = root.shots[id];
-                        else
-                            delete root.held[id];
-                    next[info.id] = String(result.url);
-                    root.shots = next;
-                }, Qt.size(560, Math.round(560 * info.h / info.w)));
-            }
-        }
-    }
-
-    ScreencopyView {
-        id: view
-        anchors.fill: parent
-        captureSource: root.screen
-        live: false
-    }
-
-    Repeater {
-        id: crops
-        model: root.tiles.length
-        ShaderEffectSource {
-            required property int index
-            readonly property var info: root.tiles[index] ?? { x: 0, y: 0, w: 1, h: 1 }
-            width: info.w
-            height: info.h
-            sourceItem: view
-            sourceRect: Qt.rect(info.x, info.y, info.w, info.h)
+        property var wanted: []
+        onExited: code => {
+            const next = {};
+            for (const id in root.shots)
+                if (Niri.windows[id])
+                    next[id] = root.shots[id];
+                else
+                    Quickshell.execDetached(["sh", "-c", 'rm -f "$1/$2-"*.jpg', "sh", root.folder, id]);
+            for (const id of wanted)
+                next[id] = "file://" + root.folder + "/" + id + "-" + root.count + ".jpg";
+            root.shots = next;
         }
     }
 }

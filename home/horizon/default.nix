@@ -149,22 +149,31 @@ let
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
-  start = script "horizon-start" (with pkgs; [
-    quickshell
-    niri
-    brightnessctl
-    cliphist
-    curl
-    libnotify
-    slurp
-    wf-recorder
-    wireplumber
-    wl-clipboard
-    wl-mirror
-    wlsunset
-    lock
-    inputs.ai-usagebar.packages.${stdenv.hostPlatform.system}.default
-  ]) "exec quickshell -c horizon";
+  start =
+    script "horizon-start"
+      (with pkgs; [
+        quickshell
+        niri
+        brightnessctl
+        cliphist
+        curl
+        findutils
+        grim
+        libnotify
+        slurp
+        wf-recorder
+        wireplumber
+        wl-clipboard
+        wl-mirror
+        wlsunset
+        lock
+        inputs.ai-usagebar.packages.${stdenv.hostPlatform.system}.default
+      ])
+      ''
+        # Window pictures from an earlier run.
+        rm -rf "$XDG_RUNTIME_DIR/horizon-shots"
+        exec quickshell -c horizon
+      '';
 in
 {
   home.packages = [

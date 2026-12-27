@@ -50,7 +50,7 @@ PanelWindow {
         enabled: Ui.awake
     }
 
-    Snapshots { id: snapshots; screen: bar.screen; covered: preview.visible; y: bar.height + 20 }
+    Snapshots { id: snapshots; screen: bar.screen; covered: preview.visible; }
 
     // No bar background, only shade falling from the top edge.
     Rectangle {
