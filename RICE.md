@@ -1,8 +1,8 @@
-# Hyprland Desktop Rice Specification
+# niri Desktop Rice Specification
 
 ## 0. Project Identity
 
-This repository defines a complete, reproducible NixOS desktop environment built around the Hyprland Wayland compositor.
+This repository defines a complete, reproducible NixOS desktop environment built around the niri Wayland compositor.
 
 The project is simultaneously:
 
@@ -167,18 +167,18 @@ Typography must define:
 
 # 6. Desktop Architecture
 
-Hyprland is responsible for windows, focus, workspaces, layouts, window rules and monitor configuration.
+niri is responsible for windows, focus, workspaces, layouts, window rules and monitor configuration.
 
-Noctalia is responsible for the desktop UI: bar, dock, launcher, control center, notifications,
-wallpaper, idle and lock screen. Noctalia Greeter handles login, Luciole handles files.
+Horizon, our own shell, is responsible for the desktop UI: bar, launcher, day panel, notifications,
+wallpaper, idle and lock screen. SDDM handles login, Luciole handles files.
 
-> Decision 2026-12-26: see `docs/decisions/hyprland-noctalia.md`.
+> Decision 2026-12-27: see `docs/decisions/niri-horizon.md`.
 
 ---
 
 # 7. Desktop Shell
 
-Chosen technology: **Noctalia**, one integrated native Wayland shell.
+Chosen technology: **Horizon**, written for this repo in Quickshell QML.
 
 The shell must be modular.
 

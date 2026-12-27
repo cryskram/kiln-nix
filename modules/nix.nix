@@ -54,10 +54,11 @@
           pi-coding-agent
           herdr
           claude-code
-          noctalia
-          hyprland
-          hyprlandPlugins
-          xdg-desktop-portal-hyprland
+          niri
+          xwayland-satellite
+          quickshell
+          bricolage-grotesque
+          material-symbols
           luciole
           ;
 

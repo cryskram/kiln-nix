@@ -4,8 +4,8 @@
     inputs.spicetify-nix.homeManagerModules.default
     inputs.nix-index-database.homeModules.nix-index
     ./desktop.nix
-    ./noctalia.nix
-    ./hyprland
+    ./horizon
+    ./niri
     ./theme.nix
     ./shell.nix
     ./files.nix

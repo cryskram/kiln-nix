@@ -1,0 +1,69 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Which panel is open, and the few choices that survive a restart.
+Singleton {
+    id: root
+
+    property string panel: ""
+    property string page: "notifications"
+    property bool locked: false
+    property bool awake: false
+    property var menu: null
+    property string query: ""
+    property alias saved: store
+    readonly property string screen: Niri.output || (Quickshell.screens[0]?.name ?? "")
+
+    function open(name, at) {
+        if (locked)
+            return;
+        if (menu && name !== "launcher")
+            answer("");
+        page = at || "notifications";
+        panel = name;
+    }
+
+    function toggle(name, at) {
+        if (panel === name && (!at || page === at))
+            close();
+        else
+            open(name, at);
+    }
+
+    function close() {
+        if (menu)
+            answer("");
+        panel = "";
+        query = "";
+    }
+
+    // Reply to a waiting horizon-menu script.
+    function answer(text) {
+        const dir = menu?.dir;
+        menu = null;
+        if (dir)
+            Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" >"$2/out"', "sh", text, dir]);
+    }
+
+    // niri starts apps in their own scope, so they outlive a restart of the shell.
+    function spawn(command) {
+        Quickshell.execDetached(["niri", "msg", "action", "spawn", "--", ...command]);
+    }
+
+    FileView {
+        path: Theme.stateDir + "/state.json"
+        blockLoading: true
+        printErrors: false
+        onAdapterUpdated: writeAdapter()
+
+        JsonAdapter {
+            id: store
+            property string wallpaper: Theme.wallpaper
+            property bool quiet: false
+            property bool warm: false
+            property var launches: ({})
+        }
+    }
+}

@@ -1,42 +1,23 @@
-# Hyprland and Noctalia; per-user settings live in home/hyprland and home/noctalia.nix.
+# niri and what Horizon needs from the system; both are configured in home/.
+{ lib, pkgs, ... }:
 {
-  inputs,
-  lib,
-  pkgs,
-  ...
-}:
-let
-  unstableModules = "${inputs.nixpkgs-unstable}/nixos/modules";
-in
-{
-  imports = [
-    "${unstableModules}/programs/wayland/noctalia.nix"
-  ];
-
-  programs.hyprland = {
+  programs.niri = {
     enable = true;
-    withUWSM = true;
+    useNautilus = false;
   };
 
-  programs.noctalia = {
-    enable = true;
-    systemd.enable = true;
+  environment.systemPackages = [ pkgs.xwayland-satellite ];
+
+  # Password checks for Horizon's lock screen, and for the locker behind it.
+  security.pam.services = {
+    horizon = { };
+    swaylock = { };
   };
 
   services = {
     gvfs.enable = true;
     gnome.gnome-keyring.enable = true;
-
-    displayManager = {
-      defaultSession = "hyprland-uwsm";
-      # Hyprland also ships a session without UWSM, in which Noctalia never starts.
-      sessionPackages = lib.mkForce [
-        (pkgs.runCommand "hyprland-uwsm-session" { passthru.providedSessions = [ "hyprland-uwsm" ]; } ''
-          install -Dm644 -t $out/share/wayland-sessions \
-            ${pkgs.hyprland}/share/wayland-sessions/hyprland-uwsm.desktop
-        '')
-      ];
-    };
+    displayManager.defaultSession = "niri";
   };
 
   xdg.portal = {
@@ -44,13 +25,6 @@ in
       pkgs.luciole
       pkgs.xdg-desktop-portal-gtk
     ];
-    config.hyprland = {
-      default = [
-        "hyprland"
-        "gtk"
-      ];
-      "org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
-      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
-    };
+    config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce [ "luciole" ];
   };
 }

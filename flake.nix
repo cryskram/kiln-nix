@@ -1,5 +1,5 @@
 {
-  description = "Reproducible NixOS desktop built around Hyprland and Noctalia";
+  description = "Reproducible NixOS desktop built around niri and Horizon";
 
   nixConfig = {
     extra-substituters = [
@@ -97,15 +97,9 @@
       };
 
       checks.${system} = {
-        # Both configs run their program's own validator while building.
+        # niri validates its config while building.
         desktop-config =
-          let
-            files = self.nixosConfigurations.nixos.config.home-manager.users.${user}.xdg.configFile;
-          in
-          pkgs.linkFarm "desktop-config" {
-            hyprland = files."hypr/hyprland.lua".source;
-            noctalia = files."noctalia/config.toml".source;
-          };
+          self.nixosConfigurations.nixos.config.home-manager.users.${user}.xdg.configFile."niri/config.kdl".source;
 
         pi-extensions =
           let

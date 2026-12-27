@@ -6,7 +6,7 @@ choose() {
   fi
   command -v protonvpn-app >/dev/null && options+=("proton-gui (Proton VPN app)")
   command -v tailscale >/dev/null && options+=("tailscale (mesh VPN)")
-  printf '%s\n' "${options[@]}" | noctalia dmenu --prompt "VPN" 2>/dev/null | cut -d' ' -f1
+  printf '%s\n' "${options[@]}" | horizon-menu "VPN" 2>/dev/null | cut -d' ' -f1
 }
 
 toggle_tailscale() {

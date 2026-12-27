@@ -1,6 +1,6 @@
 # Hyprland + Noctalia
 
-Date: 2026-12-26. Supersedes [`umbriel-noctalia.md`](umbriel-noctalia.md); its last commit is `047d57e`. Meant to be final.
+Date: 2026-12-26. Superseded by [`niri-horizon.md`](niri-horizon.md) on 2026-12-27. Supersedes [`umbriel-noctalia.md`](umbriel-noctalia.md); its last commit is `047d57e`.
 
 ## Why
 

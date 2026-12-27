@@ -39,7 +39,7 @@ ships `libawt_wlawt.so`, so `modules/android.nix` wraps the package with
 `-Dawt.toolkit.name=WLToolkit`. Verified with `DISPLAY` unset: the wizard opens
 as `app_id: jetbrains-studio`.
 
-Hyprland starts its own Xwayland for the X11-only apps (Discord, Figma). Studio does not depend on it.
+niri runs xwayland-satellite for the X11-only apps (Discord, Figma). Studio does not depend on it.
 
 ## After switching (one-time, imperative)
 

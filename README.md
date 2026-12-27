@@ -1,15 +1,15 @@
 # kiln-nix
 
-Reproducible NixOS desktop and developer workstation: [Hyprland](https://hypr.land) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell, themed Catppuccin Mocha, Wayland-only.
+Reproducible NixOS desktop and developer workstation: [niri](https://github.com/YaLTeR/niri) with Horizon, a shell of our own, themed Catppuccin Mocha, Wayland-only.
 
 ![NixOS](https://img.shields.io/badge/NixOS-26.05-blue?logo=nixos)
-![Hyprland](https://img.shields.io/badge/compositor-Hyprland-89b4fa)
-![Shell](https://img.shields.io/badge/shell-Noctalia-504945)
+![niri](https://img.shields.io/badge/compositor-niri-89b4fa)
+![Shell](https://img.shields.io/badge/shell-Horizon-504945)
 
 The Git repository is the single source of truth: clone it and rebuild on compatible hardware.
 
-- **Compositor:** Hyprland — dwindle, master, scrolling and monocle layouts, one Lua file
-- **Shell:** Noctalia — bar, dock, launcher, control centre, notifications, lock, idle, wallpapers, screenshots
+- **Compositor:** [niri](https://github.com/YaLTeR/niri) — windows on one endless strip, overview, blur
+- **Shell:** Horizon, our own ([`home/horizon/`](home/horizon/), Quickshell) — a live map of the strip, day panel, launcher, notifications, lock, wallpapers
 - **Files:** Luciole (also the Open/Save dialog), yazi in the terminal
 - **Wallpapers:** curated Catppuccin, Everforest and Gruvbox collections, pinned by hash, in `~/Pictures/Wallpapers/<set>`
 - **Theme:** Catppuccin Mocha from one set of tokens ([`theme/tokens.nix`](theme/tokens.nix)); palettes are swappable
@@ -46,28 +46,22 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for details.
 
 ## Keybindings
 
-All binds are in [`home/hyprland/hyprland.lua`](home/hyprland/hyprland.lua); `Super+Shift+/` lists them. The essentials:
+All binds are in [`home/niri/config.kdl`](home/niri/config.kdl); `Super+Shift+/` lists the main ones.
 
 | Bind | Action |
 |---|---|
-| `Super` (tap) | launcher |
-| `Super+Shift+/` | show all keybinds |
+| `Super+Space` | launcher; start with `=` for a sum, `;` clipboard, `:` emoji, `>` command |
+| `Super+S`, `Super+N` | day panel, Wi-Fi |
+| `Super+V`, `Super+.`, `Super+Y` | clipboard, emoji, wallpaper |
 | `Super+Return`, `Super+E` | Ghostty, Luciole |
-| `Alt+Tab` / `Alt+Shift+Tab` | window switcher with previews |
-| `Super+Q`, `Super+F`, `Super+M`, `Super+T` | close, fullscreen, maximise, toggle floating |
-| `Super+arrows` or `Super+HJKL` | focus; add `Shift` to move the window |
-| `Super+-` / `Super+=` | narrower / wider; add `Shift` for height |
-| `Super+W`, `Super+[` / `Super+]` | group windows as tabs, previous / next tab |
-| `Super+1..0`, `Super+Shift+1..0` | go to / move window to workspace |
-| `Super+Page_Up/Down` | previous / next workspace; add `Shift` to take the window along |
-| `Super+Ctrl+arrows` | focus another monitor; add `Shift` to take the window along |
-| `Super+G` | cycle layout: dwindle, master, scrolling, monocle |
-| `Super+O` | workspace overview |
-| `Super+Space`, `Super+Shift+Space` | toggle scratch area, send window to it |
-| `Super+S`, `Super+V`, `Super+Y`, `Super+I` | control centre, clipboard, wallpaper, shell settings |
-| `Super+X`, `Super+Alt+L` | session menu, lock |
-| `Print`, `Shift+Print`, `Alt+Print`, `Super+Print` | region, full, window, annotated screenshot |
-| `Super+Alt+V` | VPN chooser |
+| `Super+O`, `Alt+Tab` | overview, window switcher with previews |
+| `Super+arrows` or `Super+HJKL` | focus; add `Shift` to move, `Ctrl` for another monitor |
+| `Super+R`, `Super+-` / `Super+=` | next column width, narrower / wider |
+| `Super+[` / `Super+]`, `Super+W` | stack windows in a column, show the stack as tabs |
+| `Super+Q`, `Super+F`, `Super+M`, `Super+T` | close, fullscreen, full width, float |
+| `Super+1..9`, `Super+Page_Up/Down` | workspaces; add `Shift` to take the column along |
+| `Super+X`, `Super+Alt+L`, `Super+Alt+V` | power menu, lock, VPN |
+| `Print`, `Shift+Print`, `Alt+Print`, `Super+Print` | region, screen, window, annotated screenshot |
 
 ## Development environments
 

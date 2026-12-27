@@ -28,10 +28,7 @@ in
     };
   };
 
-  dconf.settings."org/gnome/desktop/interface" = {
-    icon-theme = tokens.icons.name;
-    text-scaling-factor = 1.1;
-  };
+  dconf.settings."org/gnome/desktop/interface".icon-theme = tokens.icons.name;
 
   home.pointerCursor = {
     package = lib.getAttrFromPath (lib.splitString "." tokens.cursor.package) pkgs;

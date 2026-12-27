@@ -16,7 +16,7 @@ in
       selection-background = colors.selectionBg;
       selection-foreground = colors.selectionFg;
       palette = builtins.genList (i: "${toString i}=${builtins.elemAt colors.ansi i}") 16;
-      # Hyprland blurs what shows through this opacity.
+      # niri blurs what shows through this opacity.
       background-opacity = 0.7;
       background-blur = 32;
       unfocused-split-opacity = 1;

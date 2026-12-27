@@ -20,7 +20,7 @@ ARCHITECTURE.md
 
 The repository is public.
 
-The goal is a reproducible NixOS desktop: Hyprland with Noctalia (see `docs/decisions/hyprland-noctalia.md`).
+The goal is a reproducible NixOS desktop: niri with our own shell, Horizon (see `docs/decisions/niri-horizon.md`).
 
 ---
 
@@ -308,10 +308,10 @@ NixOS
 Home Manager
 → user configuration
 
-Hyprland
+niri
 → compositor/window management
 
-Noctalia
+Horizon
 → desktop UI, launcher, notifications, lock screen, idle
 
 SDDM
@@ -330,27 +330,27 @@ Avoid duplicate functionality.
 
 # 14. Compositor
 
-Hyprland owns:
+niri owns:
 
 * window management
 * focus
 * workspaces
-* layouts
+* columns and their widths
 * window rules
 * monitor behavior
 
-Its whole config is `home/hyprland/hyprland.lua`. Add binds through the `bind` helper, so that they
-appear in the shortcut list.
+Its whole config is `home/niri/config.kdl`. Give a bind a `hotkey-overlay-title` to show it in the
+shortcut list.
 
 ---
 
-# 15. Noctalia
+# 15. Horizon
 
-Noctalia owns desktop presentation: bar, dock, launcher, control centre, notifications, lock and idle.
+Horizon owns desktop presentation: bar, launcher, day panel, notifications, lock and wallpaper.
+Its QML is in `home/horizon/shell/`; colours come from the generated `Theme.qml`, never from literals.
 
-Change it in `home/noctalia.nix`. Its Settings window writes `~/.local/state/noctalia/settings.toml`,
-which wins over the repo, so move settings worth keeping into the module. Prefer built-in widgets,
-then official plugins, then community plugins.
+Its JavaScript engine lacks newer functions such as `flatMap` and `Object.fromEntries`. Try changes in
+a nested niri before a switch, and always retest the lock screen: wrong password, right password, crash.
 
 ---
 
@@ -553,7 +553,7 @@ Before adding a dependency:
 2. inspect existing capabilities
 3. determine whether NixOS/Home Manager already provides it
 4. consider maintenance cost
-5. consider Wayland/Hyprland compatibility
+5. consider Wayland/niri compatibility
 
 Do not install software simply because it is common in rice configurations.
 
