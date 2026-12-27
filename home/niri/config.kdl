@@ -163,6 +163,8 @@ binds {
     Mod+E hotkey-overlay-title="Files" { spawn "luciole"; }
     Mod+S hotkey-overlay-title="Day panel: controls and calendar" { spawn "horizon" "toggle" "day"; }
     Mod+N hotkey-overlay-title="Wi-Fi" { spawn "horizon" "page" "wifi"; }
+    Mod+P hotkey-overlay-title="Screens: extend, mirror, scale" { spawn "horizon" "page" "screens"; }
+    XF86Display { spawn "horizon" "page" "screens"; }
     Mod+V hotkey-overlay-title="Clipboard" { spawn "horizon" "search" ";"; }
     Mod+Period hotkey-overlay-title="Emoji" { spawn "horizon" "search" ":"; }
     Mod+Y hotkey-overlay-title="Wallpaper" { spawn "horizon" "toggle" "wallpaper"; }

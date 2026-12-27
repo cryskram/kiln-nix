@@ -69,6 +69,7 @@ FocusScope {
             ["power_settings_new", "Power", "Log out, sleep, restart or shut down", () => Qt.callLater(() => Ui.open("session"))],
             ["toolbar", "Bar style", "With or without a glass background", () => Ui.saved.island = !Ui.saved.island],
             ["animation", "Animations", Ui.saved.still ? "Turn movement on" : "Turn movement off", () => Ui.saved.still = !Ui.saved.still],
+            ["desktop_windows", "Screens", "Extend, mirror or scale", () => Qt.callLater(() => Ui.open("day", "screens"))],
             ["videocam", Tools.recording ? "Stop recording" : "Record screen", "Drag an area, or click for the whole screen", () => Qt.callLater(Tools.record)],
             ["colorize", "Pick a colour", "Copy a colour from the screen", () => Qt.callLater(Tools.pick)],
             ["content_paste", "Clipboard", "Things you copied", () => Qt.callLater(() => { Ui.query = ";"; Ui.open("launcher"); })]

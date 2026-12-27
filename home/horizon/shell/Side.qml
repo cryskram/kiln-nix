@@ -7,7 +7,7 @@ import Quickshell.Networking
 // The card beside the day panel: notifications, or the details of a toggle.
 Glass {
     id: root
-    readonly property var titles: ({ notifications: "Notifications", wifi: "Wi-Fi", bluetooth: "Bluetooth", sound: "Sound", vpn: "VPN", usage: "AI usage", weather: "Weather", system: "System", timer: "Timer" })
+    readonly property var titles: ({ notifications: "Notifications", wifi: "Wi-Fi", bluetooth: "Bluetooth", sound: "Sound", vpn: "VPN", usage: "AI usage", weather: "Weather", system: "System", timer: "Timer", screens: "Screens" })
     readonly property string page: Ui.page in titles ? Ui.page : "notifications"
     property var opened: []
     property bool settled: false
@@ -52,7 +52,7 @@ Glass {
         Loader {
             id: content
             width: parent.width
-            sourceComponent: ({ notifications: notifications, wifi: wifi, bluetooth: bluetooth, sound: sound, vpn: vpn, usage: usage, weather: weather, system: system, timer: timer })[root.page]
+            sourceComponent: ({ notifications: notifications, wifi: wifi, bluetooth: bluetooth, sound: sound, vpn: vpn, usage: usage, weather: weather, system: system, timer: timer, screens: screens })[root.page]
         }
     }
 
@@ -350,6 +350,8 @@ Glass {
             Entry { width: parent.width; icon: "monitoring"; title: "Open btop"; onTapped: { Ui.close(); Ui.spawn(["ghostty", "-e", "btop"]); } }
         }
     }
+
+    Component { id: screens; Screens {} }
 
     Component {
         id: timer

@@ -10,6 +10,8 @@
   boot = {
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
+    # Any key during this second keeps the menu open, to pick an older generation.
+    loader.timeout = 1;
     kernelPackages = pkgs.linuxPackages_latest;
   };
 

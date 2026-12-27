@@ -125,19 +125,20 @@ FocusScope {
             }
 
             Row {
-                spacing: 8
+                spacing: 6
                 Repeater {
                     model: [
                         { icon: "screenshot_region", tip: "Capture", run: () => Tools.capture() },
                         { icon: Tools.recording ? "stop_circle" : "videocam", tip: Tools.recording ? "Stop" : "Record", on: Tools.recording, run: () => Tools.record() },
                         { icon: "colorize", tip: "Colour", run: () => Tools.pick() },
+                        { icon: "desktop_windows", tip: "Screens", on: Displays.other !== null && Displays.layout !== "laptop", run: () => Ui.page = "screens" },
                         { icon: "timer", tip: Tools.counting ? Tools.clock(Tools.left) : "Timer", on: Tools.counting, run: () => Ui.page = "timer" },
                         { icon: System.micMuted ? "mic_off" : "mic", tip: System.micMuted ? "Mic off" : "Mic on", on: System.micMuted, run: () => { if (System.source?.audio) System.source.audio.muted = !System.micMuted; } }
                     ]
                     Rectangle {
                         id: tool
                         required property var modelData
-                        width: (body.width - 32) / 5
+                        width: (body.width - 30) / 6
                         height: 54
                         radius: 17
                         color: modelData.on ? Theme.sun : aim.hovered ? Theme.hover : Theme.raised

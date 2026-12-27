@@ -296,5 +296,115 @@ in
           path = "space-piano.png";
           hash = "sha256-lXUtaMTO4cW/3/TkeoaBomjNQQ5yXxzaL5SnHGYq4Lw=";
         }
+        {
+          name = "horizon.jpg";
+          path = "horizon.jpg";
+          hash = "sha256-1oPjDGIyGw3vjGAi6b5Xk+aW37mQQqpaxLfoU6Z1BiU=";
+        }
+        {
+          name = "lake-mirror.jpg";
+          path = "touhou-lake.jpg";
+          hash = "sha256-/jU+mqCRd4i2U9bIlCkMVpQRmDAaDDKELqIOdPS6mYY=";
+        }
+        {
+          name = "sunset.jpg";
+          path = "sunset.jpg";
+          hash = "sha256-6bo6lW7gCl4/OOhGpjUYAQ4cvmvyWEiMvUV/1A605tg=";
+        }
+        {
+          name = "serenity.jpg";
+          path = "serenity.jpg";
+          hash = "sha256-WUoSbLVChOzH5402m7j4eWFcwDujtmdNSM74a/I2/fM=";
+        }
+        {
+          name = "bluehour.jpg";
+          path = "bluehour.jpg";
+          hash = "sha256-vBc8qg+vYx8W6Kc09CVgo/i4PI71QpBH4r3lvfeJXSw=";
+        }
+        {
+          name = "cottages-river.png";
+          path = "cottages-river.png";
+          hash = "sha256-wDkiDMXAPJltKgBVuRstAOX93vwlHA4ePx7mBoQHM8M=";
+        }
+        {
+          name = "eclipse.jpg";
+          path = "eclipse.jpg";
+          hash = "sha256-KAb+BJL8uffoP37QhHfuN4nhdakH2dFTduqsCrg94Wk=";
+        }
+        {
+          name = "city-horizon.jpg";
+          path = "city-horizon.jpg";
+          hash = "sha256-aZglwtUfzs3P2BA5CIxLdVjOU5ZVGYlxLvmjhIBDgNU=";
+        }
+        {
+          name = "railroad-horizon.png";
+          path = "railroad-horizon.png";
+          hash = "sha256-lofXjiJEl1zHNqZzB4UuaocFQYjKz4Guc2c7PfSYaRg=";
+        }
+        {
+          name = "purple-horizon.jpg";
+          path = "purple-horizon.jpg";
+          hash = "sha256-in1Ti8JE51FlfcGsRes86e4AmeZ+4XE2o6s8sKracXI=";
+        }
+        {
+          name = "gentlemen-sunset.png";
+          path = "gentlemen-sunset.png";
+          hash = "sha256-oEZfjtdgqsmfp46CSNkj3RikPJBxc/9E+N2HtK+TqCw=";
+        }
+        {
+          name = "beach.jpg";
+          path = "beach.jpg";
+          hash = "sha256-BjO5hrob2sGdLh6aQcf61rouTFAI8D5ZUMpsyc3DPmk=";
+        }
+        {
+          name = "galaxy-waves.jpg";
+          path = "galaxy-waves.jpg";
+          hash = "sha256-gLwo8f21SNNPDenrxliYCDP2kltLRf78pQLX5LadHH0=";
+        }
+        {
+          name = "windmill.jpg";
+          path = "voyager-12.jpg";
+          hash = "sha256-KSvjmX3oKmoAzl5LqlEzIHrQtolf+uZ8ACjsBreiM7E=";
+        }
+        {
+          name = "pink-clouds.jpg";
+          path = "pink-clouds.jpg";
+          hash = "sha256-RDtuIgJE3gEzdzHh/pXZi1LcNFgSw1WfTH3ALe6/plI=";
+        }
+        {
+          name = "pink-tree.jpg";
+          path = "swirly-painting.jpg";
+          hash = "sha256-z9kftG/2Ez3r/t1y4hmicwd22gF1OETvWdgLHVdXu1o=";
+        }
+        {
+          name = "whale.jpg";
+          path = "whale.jpg";
+          hash = "sha256-TvDJxhS4dVulERy5UIN5xYLrvJ30/cSiAJTa2mNnB+g=";
+        }
+        {
+          name = "lit-up-sky.png";
+          path = "lit-up-sky.png";
+          hash = "sha256-PHk0l+dfyYYOd+0Nb1Oj70giccXNMytIkk3D/Zr/GSY=";
+        }
+        {
+          name = "horizon-2.jpg";
+          path = "horizon-2.jpg";
+          hash = "sha256-GsEZ4UEosY17RAbNfNs+uVvODwasDty9j2sgvruoVGQ=";
+        }
+        {
+          name = "lighthouse-2.png";
+          path = "lighthouse-2.png";
+          hash = "sha256-r1NQl/r95HyaYIXovkBdH+mHORTf694PgVJAK5jCKGM=";
+        }
+        {
+          name = "clouds-5.jpg";
+          path = "clouds-5.jpg";
+          hash = "sha256-iMwtrr7g2pPHggQGKFEQRi59yXL/kaYUO4bppVG0PVo=";
+        }
+        {
+          name = "harbor.jpg";
+          path = "harbor.jpg";
+          hash = "sha256-ABPsAbiyCmsD2mDgJRkXgoW/qMwsi2NwFju4+p2en1E=";
+        }
       ];
 }

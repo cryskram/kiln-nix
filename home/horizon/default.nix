@@ -18,6 +18,24 @@ let
     "mountain-range.jpg".line = 0.69;
     "river-city.jpg".line = 0.69;
     "dark-forest.jpg".line = 0.77;
+    "horizon.jpg".line = 0.845;
+    "lake-mirror.jpg".line = 0.605;
+    "sunset.jpg".line = 0.735;
+    "serenity.jpg".line = 0.83;
+    "bluehour.jpg".line = 0.655;
+    "cottages-river.png".line = 0.7;
+    "eclipse.jpg".line = 0.61;
+    "city-horizon.jpg".line = 0.87;
+    "galaxy-waves.jpg".line = 0.65;
+    "beach.jpg" = {
+      line = 0.36;
+      bright = true;
+    };
+    "windmill.jpg" = {
+      line = 0.72;
+      bright = true;
+      darkGround = true;
+    };
     "grandfather-tree.jpg" = {
       line = 0.83;
       bright = true;
@@ -142,6 +160,7 @@ let
     wf-recorder
     wireplumber
     wl-clipboard
+    wl-mirror
     wlsunset
     lock
     inputs.ai-usagebar.packages.${stdenv.hostPlatform.system}.default

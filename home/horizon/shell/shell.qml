@@ -17,6 +17,7 @@ ShellRoot {
     }
 
     Panels {}
+    readonly property var displays: Displays
     Toasts {}
     Osd {}
     Lock { id: lock }

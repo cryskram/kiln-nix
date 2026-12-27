@@ -143,7 +143,7 @@ Scope {
                 anchors { left: clock.left; leftMargin: 10; bottom: parent.bottom; bottomMargin: surface.height * 0.075 }
                 text: Qt.formatDate(Sky.now, "dddd d MMMM") + (Sky.current ? ", " + Sky.temperature + " and " + Sky.summary.toLowerCase() : "")
                 size: 24
-                color: surface.ink
+                color: surface.place?.darkGround ? "#fff5ec" : surface.ink
                 opacity: surface.rise
             }
 
