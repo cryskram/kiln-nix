@@ -17,6 +17,7 @@ Singleton {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+    readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream && n.isSink && n.audio)
     readonly property string volumeIcon: muted || volume === 0 ? "volume_off" : volume < 0.4 ? "volume_down" : "volume_up"
 
     property real brightness: 0
@@ -53,7 +54,7 @@ Singleton {
     }
 
     PwObjectTracker {
-        objects: [root.sink, root.source, ...root.sinks]
+        objects: [root.sink, root.source, ...root.sinks, ...root.streams]
     }
 
     Process {

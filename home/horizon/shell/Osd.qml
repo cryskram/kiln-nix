@@ -14,12 +14,12 @@ PanelWindow {
             return;
         icon = name;
         value = level;
-        visible = true;
+        Ui.level = { icon: name, value: level };
         hide.restart();
     }
 
     screen: Quickshell.screens.find(s => s.name === Ui.screen) ?? Quickshell.screens[0]
-    visible: false
+    visible: Ui.level !== null && !Ui.saved.island
     color: "transparent"
     implicitWidth: 300
     implicitHeight: 64
@@ -42,7 +42,7 @@ PanelWindow {
         function onSourceChanged() { win.ready = false; settle.restart(); }
     }
     Timer { id: settle; interval: 1500; running: true; onTriggered: win.ready = true }
-    Timer { id: hide; interval: 1400; onTriggered: win.visible = false }
+    Timer { id: hide; interval: 1400; onTriggered: Ui.level = null }
 
     Glass {
         id: card

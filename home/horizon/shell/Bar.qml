@@ -6,11 +6,14 @@ import Quickshell.Services.SystemTray
 PanelWindow {
     id: bar
     readonly property string output: screen?.name ?? ""
+    readonly property bool island: Ui.saved.island
+    readonly property var level: island && Ui.screen === output ? Ui.level : null
 
     color: "transparent"
     implicitHeight: 120
     exclusiveZone: 48
-    mask: Region { width: bar.width; height: 48 }
+    mask: Region { x: bar.island ? frame.x : 0; width: bar.island ? frame.width : bar.width; height: 48 }
+    BackgroundEffect.blurRegion: Region { x: frame.x; y: frame.y; width: bar.island ? frame.width : 0; height: bar.island ? frame.height : 0; radius: 20 }
     WlrLayershell.namespace: "horizon-bar"
     anchors { top: true; left: true; right: true }
 
@@ -22,6 +25,7 @@ PanelWindow {
     // No bar background, only shade falling from the top edge.
     Rectangle {
         anchors.fill: parent
+        visible: !bar.island
         gradient: Gradient {
             GradientStop { position: 0; color: Qt.alpha(Theme.night, 0.9) }
             GradientStop { position: 0.4; color: Qt.alpha(Theme.night, 0.5) }
@@ -29,11 +33,44 @@ PanelWindow {
         }
     }
 
+    Glass {
+        id: frame
+        readonly property real wanted: bar.level ? 280 : left.width + right.width + 58 + (strip.visible ? strip.width + 26 : 0)
+        width: bar.island ? wanted : parent.width - 40
+        height: bar.island ? 40 : 34
+        x: (parent.width - width) / 2
+        y: bar.island ? 6 : 8
+        radius: 20
+        color: bar.island ? Theme.glass : "transparent"
+        border.width: bar.island ? 1 : 0
+        clip: bar.island
+        Behavior on width { enabled: bar.island; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+
     Item {
-        x: 20
-        y: 8
-        width: parent.width - 40
+        anchors.fill: parent
+        opacity: bar.level ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 140 } }
+        Icon { x: 18; height: parent.height; text: bar.level?.icon ?? ""; size: 20; color: Theme.sun }
+        Rectangle {
+            x: 50
+            width: parent.width - 108
+            height: 6
+            radius: 3
+            anchors.verticalCenter: parent.verticalCenter
+            color: Theme.raised
+            Rectangle { height: 6; radius: 3; color: Theme.sun; width: parent.width * Math.min(1, bar.level?.value ?? 0) }
+        }
+        Label { anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } text: Math.round((bar.level?.value ?? 0) * 100); size: 15; weight: 700 }
+    }
+
+    Item {
+        x: bar.island ? 16 : 0
+        width: parent.width - 2 * x
         height: 34
+        anchors.verticalCenter: parent.verticalCenter
+        opacity: bar.level ? 0 : 1
+        enabled: !bar.level
+        Behavior on opacity { NumberAnimation { duration: 140 } }
 
         Row {
             id: left
@@ -71,6 +108,7 @@ PanelWindow {
             }
             Label {
                 readonly property var win: Niri.windows[Niri.activeOn(bar.output)?.active_window_id]
+                visible: !bar.island
                 text: win?.title ?? ""
                 color: Theme.soft
                 width: Math.min(implicitWidth, Math.max(0, bar.width / 2 - 100 - strip.implicitWidth / 2 - 40))
@@ -81,8 +119,8 @@ PanelWindow {
         Strip {
             id: strip
             output: bar.output
-            room: Math.max(200, bar.width - 2 * right.width - 140)
-            anchors.horizontalCenter: parent.horizontalCenter
+            room: bar.island ? bar.width * 0.3 : Math.max(200, bar.width - 2 * right.width - 140)
+            x: bar.island ? left.width + 26 : (parent.width - width) / 2
             y: 5
         }
 
@@ -92,6 +130,21 @@ PanelWindow {
             height: parent.height
             spacing: 17
 
+            BarItem {
+                visible: Tools.recording
+                icon: "stop_circle"
+                tint: Theme.bad
+                text: Tools.clock(Tools.elapsed)
+                onTapped: Tools.record()
+            }
+            BarItem {
+                visible: Tools.counting
+                icon: "timer"
+                tint: Theme.sun
+                text: Tools.clock(Tools.left)
+                onTapped: Ui.toggle("day", "timer")
+                onMiddle: Tools.cancel()
+            }
             BarItem {
                 visible: Niri.casts.some(c => c.is_active)
                 icon: "screen_share"
@@ -160,12 +213,13 @@ PanelWindow {
             }
             Label {
                 text: Sky.time
-                size: 25
+                size: bar.island ? 20 : 25
                 weight: 700
                 anchors.verticalCenter: parent.verticalCenter
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: Ui.toggle("day") }
             }
         }
+    }
     }
 }

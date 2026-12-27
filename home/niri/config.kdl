@@ -157,6 +157,7 @@ binds {
     Mod+V hotkey-overlay-title="Clipboard" { spawn "horizon" "search" ";"; }
     Mod+Period hotkey-overlay-title="Emoji" { spawn "horizon" "search" ":"; }
     Mod+Y hotkey-overlay-title="Wallpaper" { spawn "horizon" "toggle" "wallpaper"; }
+    Mod+B hotkey-overlay-title="Bar style: open or island" { spawn "horizon" "bar"; }
     Mod+X hotkey-overlay-title="Power menu" { spawn "horizon" "toggle" "session"; }
     Mod+Alt+L hotkey-overlay-title="Lock" { spawn "horizon-lock"; }
     Mod+Alt+V hotkey-overlay-title="VPN" { spawn "vpn-toggle"; }

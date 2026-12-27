@@ -137,6 +137,9 @@ let
     brightnessctl
     cliphist
     curl
+    libnotify
+    slurp
+    wf-recorder
     wireplumber
     wl-clipboard
     wlsunset

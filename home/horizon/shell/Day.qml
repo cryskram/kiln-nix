@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.UPower
+import Quickshell.Widgets
 
 FocusScope {
     id: root
@@ -19,17 +20,33 @@ FocusScope {
         id: card
         anchors { top: parent.top; right: parent.right; topMargin: 52; rightMargin: 10 }
         width: 430
-        height: body.height + 26
+        height: Math.min(body.height + 22, root.height - 64)
         MouseArea { anchors.fill: parent }
 
-        Horizon { id: sky; x: 1; y: 1; width: parent.width - 2; height: 236 }
+        ClippingRectangle {
+        anchors { fill: parent; margins: 1 }
+        radius: 29
+        color: "transparent"
+
+        Flickable {
+        anchors.fill: parent
+        contentHeight: body.height + 20
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentHeight > height
+
+        Horizon {
+            width: parent.width
+            height: 214
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: Ui.page = "weather" }
+        }
 
         Column {
             id: body
-            x: 24
-            width: parent.width - 48
-            spacing: 14
-            topPadding: 226
+            x: 23
+            width: parent.width - 46
+            spacing: 13
+            topPadding: 204
 
             Item {
                 width: parent.width
@@ -82,8 +99,8 @@ FocusScope {
                 }
                 Toggle {
                     icon: "vpn_key"
-                    text: "VPN"
-                    on: false
+                    text: Tunnels.up.length ? Tunnels.up.map(t => t.name).join(", ") : "VPN off"
+                    on: Tunnels.up.length > 0
                     page: "vpn"
                     onTapped: Ui.page = "vpn"
                 }
@@ -107,6 +124,59 @@ FocusScope {
                 }
             }
 
+            Row {
+                spacing: 8
+                Repeater {
+                    model: [
+                        { icon: "screenshot_region", tip: "Capture", run: () => { Ui.close(); Niri.action("screenshot"); } },
+                        { icon: Tools.recording ? "stop_circle" : "videocam", tip: Tools.recording ? "Stop" : "Record", on: Tools.recording, run: () => Tools.record() },
+                        { icon: "colorize", tip: "Colour", run: () => Tools.pick() },
+                        { icon: "timer", tip: Tools.counting ? Tools.clock(Tools.left) : "Timer", on: Tools.counting, run: () => Ui.page = "timer" },
+                        { icon: System.micMuted ? "mic_off" : "mic", tip: System.micMuted ? "Mic off" : "Mic on", on: System.micMuted, run: () => { if (System.source?.audio) System.source.audio.muted = !System.micMuted; } }
+                    ]
+                    Rectangle {
+                        id: tool
+                        required property var modelData
+                        width: (body.width - 32) / 5
+                        height: 54
+                        radius: 17
+                        color: modelData.on ? Theme.sun : aim.hovered ? Theme.hover : Theme.raised
+                        Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 8; text: tool.modelData.icon; size: 21; color: tool.modelData.on ? Theme.night : Theme.text }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; y: 32; text: tool.modelData.tip; size: 12; color: tool.modelData.on ? Theme.night : Theme.soft }
+                        HoverHandler { id: aim; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: tool.modelData.run() }
+                    }
+                }
+            }
+
+            Item {
+                width: parent.width
+                height: 38
+                Row {
+                    Repeater {
+                        model: [["Processor", Stats.cpu, Math.round(Stats.cpu * 100) + "%", Theme.good], ["Memory", Stats.memory, Math.round(Stats.memory * 100) + "%", Theme.accent], ["Heat", Stats.temperature / 100, Stats.temperature + "°", Theme.sun]]
+                        Item {
+                            id: gauge
+                            required property var modelData
+                            width: body.width / 3
+                            height: 38
+                            Label { text: gauge.modelData[0]; size: 13; color: Theme.dim }
+                            Label { x: parent.width - width - 16; text: gauge.modelData[2]; size: 14; weight: 600 }
+                            Rectangle {
+                                y: 24
+                                width: parent.width - 16
+                                height: 6
+                                radius: 3
+                                color: Theme.raised
+                                Rectangle { height: 6; radius: 3; width: parent.width * Math.max(0, Math.min(1, gauge.modelData[1])); color: gauge.modelData[1] > 0.88 ? Theme.bad : gauge.modelData[3]; Behavior on width { NumberAnimation { duration: 400 } } }
+                            }
+                        }
+                    }
+                }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: Ui.page = "system" }
+            }
+
             Item {
                 width: parent.width
                 height: 34
@@ -116,7 +186,7 @@ FocusScope {
                     x: 28
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property real rest: System.charging ? System.battery.timeToFull : System.battery.timeToEmpty
-                    text: System.charge + "%" + (rest > 0 ? ", " + (rest >= 3600 ? Math.floor(rest / 3600) + " h " : "") + Math.round(rest % 3600 / 60) + " min " + (System.charging ? "to full" : "left") : "")
+                    text: System.charging && System.charge > 98 ? "Full" : System.charge + "%" + (rest > 0 ? ", " + (rest >= 3600 ? Math.floor(rest / 3600) + " h " : "") + Math.round(rest % 3600 / 60) + " min " + (System.charging ? "to full" : "left") : "")
                     color: Theme.soft
                 }
                 Row {
@@ -142,6 +212,8 @@ FocusScope {
             }
 
             Music { width: parent.width; visible: System.player !== null }
+        }
+        }
         }
     }
 }

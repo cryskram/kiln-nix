@@ -52,6 +52,7 @@ All binds are in [`home/niri/config.kdl`](home/niri/config.kdl); `Super+Shift+/`
 |---|---|
 | `Super+Space` | launcher; start with `=` for a sum, `;` clipboard, `:` emoji, `>` command |
 | `Super+S`, `Super+N` | day panel, Wi-Fi |
+| `Super+B` | switch the bar between open and island |
 | `Super+V`, `Super+.`, `Super+Y` | clipboard, emoji, wallpaper |
 | `Super+Return`, `Super+E` | Ghostty, Luciole |
 | `Super+O`, `Alt+Tab` | overview, window switcher with previews |

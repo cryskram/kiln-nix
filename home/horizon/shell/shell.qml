@@ -30,6 +30,8 @@ ShellRoot {
         function lock(): void { lock.engage(); }
         function locked(): bool { return lock.secure; }
         function brightness(): void { System.readBrightness(true); }
+        function bar(): void { Ui.saved.island = !Ui.saved.island; }
+        function record(): void { Tools.record(); }
         function menu(prompt: string, dir: string): void {
             Ui.open("launcher");
             Ui.menu = { prompt, dir };

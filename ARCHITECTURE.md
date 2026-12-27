@@ -48,8 +48,8 @@ Blur is decorative: niri blurs translucent windows and Horizon's panels, and Gho
 niri with Horizon, a shell of our own; why, and what came before, is in [`docs/decisions/niri-horizon.md`](docs/decisions/niri-horizon.md).
 
 - **niri** runs `home/niri/config.kdl`, validated while building.
-- **Horizon** (`home/horizon/shell/`) is QML run by Quickshell as `horizon.service`. `Niri.qml` follows niri's event stream; `System.qml`, `Sky.qml`, `Notices.qml` and `Usage.qml` hold the data; `Panels.qml` shows one panel at a time. `Theme.qml` is generated from the tokens. What the user picks at run time (wallpaper, do not disturb, night light) is in `~/.local/state/horizon/state.json`.
-- **Commands.** `horizon toggle day|launcher|session|wallpaper`, `horizon page wifi`, `horizon search ";"`. `horizon-menu` is a chooser for scripts.
+- **Horizon** (`home/horizon/shell/`) is QML run by Quickshell as `horizon.service`. `Niri.qml` follows niri's event stream; `System.qml`, `Sky.qml`, `Notices.qml` and `Usage.qml` hold the data, `Tools.qml` the timer, recorder and colour picker; `Stats.qml` and `Tunnels.qml` only read while the day panel is open; `Panels.qml` shows one panel at a time. `Theme.qml` is generated from the tokens. What the user picks at run time (wallpaper, bar style, do not disturb, night light) is in `~/.local/state/horizon/state.json`.
+- **Commands.** `horizon toggle day|launcher|session|wallpaper`, `horizon page wifi`, `horizon search ";"`, `horizon bar`, `horizon record`. `horizon-menu` is a chooser for scripts.
 - **Lock.** `horizon-lock` locks through Horizon and falls back to swaylock if it does not answer. If the shell dies while locked, niri keeps the screen covered, and the restarted shell locks again (marker `$XDG_RUNTIME_DIR/horizon.locked`). swayidle calls it after 5 minutes and before sleep.
 - **Weather** comes from wttr.in, which finds the place from the IP address.
 - **Wallpapers** (`theme/wallpapers.nix`) are named collections fetched by hash (orangci/walls-catppuccin-mocha, Apeiros-46B/everforest-walls, AngelJumbo/gruvbox-wallpapers) into `~/Pictures/Wallpapers/<set>`.

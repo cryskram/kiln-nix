@@ -1,6 +1,6 @@
 import QtQuick
 
-// The workspace's columns to scale, standing on a waterline that reflects them.
+// The workspace's columns to scale.
 Item {
     id: root
 
@@ -20,7 +20,7 @@ Item {
     }
 
     implicitWidth: strip ? strip.total * k : 0
-    implicitHeight: 40
+    implicitHeight: land
     visible: columns.length > 0
 
     Repeater {
@@ -30,7 +30,6 @@ Item {
             id: column
             required property int index
             readonly property var info: root.columns[index] ?? null
-            readonly property bool lit: info?.active ?? false
 
             x: (info?.x ?? 0) * root.k
             width: Math.max(4, (info?.width ?? 0) * root.k - 1)
@@ -54,8 +53,8 @@ Item {
                     y: index * root.land / count
                     topLeftRadius: index === 0 ? 7 : 2
                     topRightRadius: topLeftRadius
-                    bottomLeftRadius: 2
-                    bottomRightRadius: 2
+                    bottomLeftRadius: index === count - 1 ? 7 : 2
+                    bottomRightRadius: bottomLeftRadius
                     color: win?.is_urgent ? Theme.bad : Qt.alpha(hue, lit ? 1 : hover.hovered ? 0.55 : 0.3)
                     Behavior on color { ColorAnimation { duration: 180 } }
 
@@ -69,17 +68,6 @@ Item {
                     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: Niri.focusWindow(tile.win.id) }
                     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: Niri.action("close-window", "--id", String(tile.win.id)) }
-                }
-            }
-
-            Rectangle {
-                y: root.land + 2
-                width: parent.width
-                height: 12
-                readonly property color hue: root.tint(column.info?.tiles[0]?.app_id)
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.alpha(root.tint(column.info?.tiles[0]?.app_id), column.lit ? 0.6 : 0.18) }
-                    GradientStop { position: 1; color: "transparent" }
                 }
             }
         }

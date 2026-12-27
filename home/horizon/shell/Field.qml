@@ -13,6 +13,10 @@ Rectangle {
         input.forceActiveFocus();
     }
 
+    function clear() {
+        input.text = "";
+    }
+
     implicitHeight: 48
     radius: 17
     color: Theme.raised

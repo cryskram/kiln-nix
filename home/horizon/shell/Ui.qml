@@ -13,6 +13,7 @@ Singleton {
     property bool awake: false
     property var menu: null
     property string query: ""
+    property var level: null
     property alias saved: store
     readonly property string screen: Niri.output || (Quickshell.screens[0]?.name ?? "")
 
@@ -62,6 +63,7 @@ Singleton {
             property string wallpaper: Theme.wallpaper
             property bool quiet: false
             property bool warm: false
+            property bool island: false
             property var launches: ({})
         }
     }

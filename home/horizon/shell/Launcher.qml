@@ -66,6 +66,9 @@ FocusScope {
             ["lock", "Lock", "Lock the screen", () => Quickshell.execDetached(["horizon-lock"])],
             ["wallpaper", "Wallpaper", "Choose another wallpaper", () => Qt.callLater(() => Ui.open("wallpaper"))],
             ["power_settings_new", "Power", "Log out, sleep, restart or shut down", () => Qt.callLater(() => Ui.open("session"))],
+            ["toolbar", "Bar style", "Switch between the open bar and the island", () => Ui.saved.island = !Ui.saved.island],
+            ["videocam", Tools.recording ? "Stop recording" : "Record screen", "Drag an area, or click for the whole screen", () => Qt.callLater(Tools.record)],
+            ["colorize", "Pick a colour", "Copy a colour from the screen", () => Qt.callLater(Tools.pick)],
             ["content_paste", "Clipboard", "Things you copied", () => Qt.callLater(() => { Ui.query = ";"; Ui.open("launcher"); })]
         ].map(([icon, title, detail, run]) => ({ icon, title, detail, run, score: score(title, query) > 40 ? score(title, query) - 5 : 0 }));
         return rank([...windows, ...apps, ...actions], 40);
@@ -148,31 +151,31 @@ FocusScope {
         id: card
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.17)
-        width: 700
-        height: 112 + list.height + foot.height
+        width: 580
+        height: list.y + list.height + foot.height
         MouseArea { anchors.fill: parent }
 
         TextInput {
             id: input
-            x: 38
-            y: 24
-            width: parent.width - 76
-            height: 66
+            x: 30
+            y: 16
+            width: parent.width - 60
+            height: 46
             focus: true
             clip: true
             color: Theme.text
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.font
-            font.pixelSize: 46
-            font.weight: 700
+            font.pixelSize: 23
+            font.weight: 600
             selectionColor: Theme.sun
             cursorDelegate: Rectangle {
-                width: 4
+                width: 3
                 radius: 2
                 color: Theme.sun
                 SequentialAnimation on opacity { loops: Animation.Infinite; PauseAnimation { duration: 600 } NumberAnimation { to: 0.2; duration: 200 } NumberAnimation { to: 1; duration: 200 } }
             }
-            Label { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; x: 10; text: Ui.menu?.prompt ?? "Where to?"; size: 46; weight: 700; color: Qt.alpha(Theme.text, 0.25) }
+            Label { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; x: 10; text: Ui.menu?.prompt ?? "Where to?"; size: 23; weight: 600; color: Qt.alpha(Theme.text, 0.3) }
 
             onAccepted: root.choose()
             Keys.onPressed: event => {
@@ -191,10 +194,10 @@ FocusScope {
 
         ListView {
             id: list
-            x: 18
-            y: 104
-            width: parent.width - 36
-            height: Math.min(6, count) * 62
+            x: 12
+            y: 68
+            width: parent.width - 24
+            height: Math.min(7, count) * 50
             clip: true
             spacing: 2
             model: root.results.length
@@ -205,24 +208,25 @@ FocusScope {
                 required property int index
                 readonly property var item: root.results[index] ?? null
                 width: list.width
-                height: 60
+                height: 48
+                compact: true
                 lit: ListView.isCurrentItem
                 icon: item?.icon ?? ""
                 app: item?.app ?? (item && !item.icon && !item.glyph ? "application-x-executable" : "")
                 title: item?.title ?? ""
                 detail: item?.detail ?? ""
                 onTapped: { list.currentIndex = index; root.choose(); }
-                Label { visible: !!row.item?.glyph; parent: row; x: 16; anchors.verticalCenter: parent.verticalCenter; text: row.item?.glyph ?? ""; size: 27; font.family: "Noto Color Emoji" }
+                Label { visible: !!row.item?.glyph; parent: row; x: 15; anchors.verticalCenter: parent.verticalCenter; text: row.item?.glyph ?? ""; size: 22; font.family: "Noto Color Emoji" }
                 Icon { visible: row.lit; height: row.height; text: "keyboard_return"; color: Theme.sun }
             }
         }
 
         Item {
             id: foot
-            x: 38
-            y: 104 + list.height
-            width: parent.width - 76
-            height: 58
+            x: 30
+            y: list.y + list.height
+            width: parent.width - 60
+            height: 44
             Row {
                 visible: root.mode === "find" || list.count > 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -233,7 +237,7 @@ FocusScope {
                         required property var modelData
                         textFormat: Text.StyledText
                         text: "<b>" + modelData[0].replace(">", "&gt;") + "</b>&nbsp; " + modelData[1]
-                        size: 14
+                        size: 13
                         color: root.mode === ({ "=": "sum", ";": "clip", ":": "emoji", ">": "run" })[modelData[0]] ? Theme.sun : Theme.dim
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: input.text = modelData[0] }

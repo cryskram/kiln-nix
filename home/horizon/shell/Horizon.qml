@@ -68,7 +68,7 @@ Item {
 
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 74
+        y: 54
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: Sky.temperature; size: 62; weight: 700; visible: text !== ""; style: Text.Raised; styleColor: "#40000000" }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: Sky.outlook; size: 15 }
     }

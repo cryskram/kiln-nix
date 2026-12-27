@@ -1,14 +1,13 @@
 import QtQuick
 import QtQuick.Controls as C
 import Quickshell
-import Quickshell.Io
 import Quickshell.Bluetooth
 import Quickshell.Networking
 
 // The card beside the day panel: notifications, or the details of a toggle.
 Glass {
     id: root
-    readonly property var titles: ({ notifications: "Notifications", wifi: "Wi-Fi", bluetooth: "Bluetooth", sound: "Sound", vpn: "VPN", usage: "AI usage" })
+    readonly property var titles: ({ notifications: "Notifications", wifi: "Wi-Fi", bluetooth: "Bluetooth", sound: "Sound", vpn: "VPN", usage: "AI usage", weather: "Weather", system: "System", timer: "Timer" })
     readonly property string page: Ui.page in titles ? Ui.page : "notifications"
 
     width: 380
@@ -42,7 +41,7 @@ Glass {
         Loader {
             id: content
             width: parent.width
-            sourceComponent: ({ notifications: notifications, wifi: wifi, bluetooth: bluetooth, sound: sound, vpn: vpn, usage: usage })[root.page]
+            sourceComponent: ({ notifications: notifications, wifi: wifi, bluetooth: bluetooth, sound: sound, vpn: vpn, usage: usage, weather: weather, system: system, timer: timer })[root.page]
         }
     }
 
@@ -169,32 +168,164 @@ Glass {
                 onMoved: v => { if (System.source?.audio) { System.source.audio.muted = false; System.source.audio.volume = v; } }
                 onTapped: if (System.source?.audio) System.source.audio.muted = !System.micMuted
             }
+            Note { visible: System.streams.length > 0; topPadding: 8; bottomPadding: 0; text: "Playing now" }
+            Repeater {
+                model: System.streams
+                Item {
+                    id: stream
+                    required property var modelData
+                    width: parent.width
+                    height: 66
+                    Label { x: 12; width: parent.width - 24; text: stream.modelData.properties["application.name"] || stream.modelData.description || stream.modelData.name; size: 14; color: Theme.soft }
+                    Slider {
+                        y: 22
+                        width: parent.width
+                        height: 38
+                        icon: stream.modelData.audio.muted ? "volume_off" : "volume_up"
+                        tint: Theme.accent
+                        value: stream.modelData.audio.muted ? 0 : stream.modelData.audio.volume
+                        onMoved: v => { stream.modelData.audio.muted = false; stream.modelData.audio.volume = v; }
+                        onTapped: stream.modelData.audio.muted = !stream.modelData.audio.muted
+                    }
+                }
+            }
         }
     }
 
     Component {
         id: vpn
         Column {
-            id: tunnels
-            property var states: []
-            Process {
-                id: status
-                running: true
-                command: ["vpn-status"]
-                stdout: StdioCollector { onStreamFinished: tunnels.states = text.trim().split("\n").filter(l => l.includes(": ")).map(l => l.split(": ")) }
-            }
-            Timer { interval: 2500; running: true; repeat: true; onTriggered: status.running = true }
             Repeater {
-                model: tunnels.states
+                model: Tunnels.all
                 Entry {
                     required property var modelData
-                    width: tunnels.width
+                    width: parent.width
                     icon: "vpn_key"
-                    title: ({ wg0: "Company", proton: "Proton", tailscale: "Tailscale" })[modelData[0]] ?? modelData[0]
-                    detail: modelData[1] === "up" ? "Connected" : "Off"
-                    on: modelData[1] === "up"
-                    onTapped: Ui.spawn(["vpn-toggle", modelData[0]])
+                    title: modelData.name
+                    detail: modelData.up ? "Connected" : "Off"
+                    on: modelData.up
+                    onTapped: Ui.spawn(["vpn-toggle", modelData.id])
                 }
+            }
+        }
+    }
+
+    Component {
+        id: weather
+        Column {
+            spacing: 10
+            Note { visible: Sky.hours.length === 0; text: "Weather is not available. It is tried again every minute." }
+            Row {
+                Repeater {
+                    model: Sky.hours
+                    Column {
+                        required property var modelData
+                        width: (root.width - 24) / 7
+                        spacing: 4
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: String(Math.floor(modelData.at / 60) % 24).padStart(2, "0"); size: 13; color: Theme.dim }
+                        Icon { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; size: 25; color: /clear|partly/.test(modelData.icon) ? Theme.glow : Theme.calm }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.temp + "°"; size: 16; weight: 700 }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.rain >= 20 ? modelData.rain + "%" : ""; size: 12; color: Theme.calm }
+                    }
+                }
+            }
+            Repeater {
+                model: Sky.days
+                Entry {
+                    required property var modelData
+                    required property int index
+                    width: parent.width
+                    icon: modelData.icon
+                    title: index === 0 ? "Today" : index === 1 ? "Tomorrow" : Qt.formatDate(modelData.date, "dddd")
+                    trail: (modelData.rain >= 20 ? "rain " + modelData.rain + "%   " : "") + modelData.low + "° to " + modelData.high + "°"
+                }
+            }
+        }
+    }
+
+    Component {
+        id: system
+        Column {
+            spacing: 6
+            Canvas {
+                id: graph
+                x: 12
+                width: parent.width - 24
+                height: 76
+                readonly property var points: Stats.history
+                onPointsChanged: requestPaint()
+                onPaint: {
+                    const c = getContext("2d");
+                    c.reset();
+                    if (points.length < 2)
+                        return;
+                    const at = i => [i * width / (points.length - 1), height - 3 - points[i] * (height - 8)];
+                    c.beginPath();
+                    c.moveTo(at(0)[0], height);
+                    points.forEach((p, i) => c.lineTo(...at(i)));
+                    c.lineTo(width, height);
+                    c.fillStyle = Qt.alpha(Theme.good, 0.22);
+                    c.fill();
+                    c.beginPath();
+                    points.forEach((p, i) => i ? c.lineTo(...at(i)) : c.moveTo(...at(i)));
+                    c.lineWidth = 2;
+                    c.strokeStyle = Theme.good;
+                    c.stroke();
+                }
+            }
+            Repeater {
+                model: [["Processor", Math.round(Stats.cpu * 100) + "%, " + Stats.temperature + "°"], ["Memory", (Stats.memory * Stats.memoryTotal / 1048576).toFixed(1) + " of " + (Stats.memoryTotal / 1048576).toFixed(1) + " GB"], ["Disk", Stats.disk + "% used, " + Stats.diskFree + " free"], ["Running for", Stats.uptime]]
+                Item {
+                    required property var modelData
+                    width: parent.width
+                    height: 26
+                    Label { x: 12; text: modelData[0]; color: Theme.soft }
+                    Label { anchors { right: parent.right; rightMargin: 12 } text: modelData[1]; weight: 600 }
+                }
+            }
+            Note { topPadding: 10; bottomPadding: 0; text: "Most memory" }
+            Repeater {
+                model: Stats.top
+                Item {
+                    required property var modelData
+                    width: parent.width
+                    height: 24
+                    Label { x: 12; width: parent.width - 110; text: modelData[0]; size: 14 }
+                    Label { anchors { right: parent.right; rightMargin: 12 } text: modelData[1] > 1048576 ? (modelData[1] / 1048576).toFixed(1) + " GB" : Math.round(modelData[1] / 1024) + " MB"; size: 14; color: Theme.dim }
+                }
+            }
+            Entry { width: parent.width; icon: "monitoring"; title: "Open btop"; onTapped: { Ui.close(); Ui.spawn(["ghostty", "-e", "btop"]); } }
+        }
+    }
+
+    Component {
+        id: timer
+        Column {
+            spacing: 10
+            Label { x: 12; visible: Tools.counting; text: Tools.clock(Tools.left); size: 46; weight: 700; color: Theme.sun }
+            Entry { visible: Tools.counting; width: parent.width; icon: "timer_off"; title: "Stop the timer"; onTapped: Tools.cancel() }
+            Grid {
+                columns: 3
+                spacing: 8
+                Repeater {
+                    model: [5, 10, 15, 25, 45, 60]
+                    Rectangle {
+                        id: preset
+                        required property int modelData
+                        width: (root.width - 40) / 3
+                        height: 56
+                        radius: 17
+                        color: over.hovered ? Theme.hover : Theme.raised
+                        Label { anchors.centerIn: parent; text: preset.modelData + " min"; size: 16; weight: 600 }
+                        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: Tools.count(preset.modelData) }
+                    }
+                }
+            }
+            Field {
+                width: parent.width
+                hint: "Minutes, then Enter"
+                onAccepted: text => { const m = parseFloat(text); if (m > 0 && m <= 1440) { Tools.count(m); clear(); } }
             }
         }
     }
