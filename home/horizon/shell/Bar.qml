@@ -39,6 +39,7 @@ PanelWindow {
         width: over.width + 2 * inset
         height: 36
         radius: 11
+        border.width: 0
         visible: bar.island && over.width > 0
         Behavior on x { Glide {} }
         Behavior on width { Glide {} }
