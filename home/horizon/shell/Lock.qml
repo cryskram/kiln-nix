@@ -16,6 +16,10 @@ Scope {
     readonly property string marker: Quickshell.env("XDG_RUNTIME_DIR") + "/horizon.locked"
 
     function engage() {
+        if (leaving) {
+            sink.stop();
+            leaving = false;
+        }
         if (lock.locked)
             return;
         Quickshell.execDetached(["touch", marker]);
@@ -78,7 +82,7 @@ Scope {
             readonly property int big: Math.round(height * 0.34)
             property real rise: 0
             Component.onCompleted: rise = 1
-            Connections { target: root; function onLeavingChanged() { if (root.leaving) surface.rise = 0; } }
+            Connections { target: root; function onLeavingChanged() { surface.rise = root.leaving ? 0 : 1; } }
             Behavior on rise { NumberAnimation { duration: root.leaving ? 260 : Motion.still ? 0 : 900; easing.type: root.leaving ? Easing.InCubic : Easing.OutCubic } }
 
             Image {

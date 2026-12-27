@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Wayland
 
 // niri cannot show a hidden window's contents, so this keeps a small picture of each window from
-// when it was last on screen. The pictures stay in memory and are never written to disk.
+// when it last came to rest on screen, or the map was hovered. In memory only, never on disk.
 Item {
     id: root
     property var screen
@@ -33,6 +33,9 @@ Item {
         return found;
     }
 
+    // Titles change all the time; only a change of place is worth a new picture.
+    readonly property string places: tiles.map(t => [t.id, t.x, t.y, t.w, t.h].map(Math.round).join()).join(" ")
+
     function take() {
         if (clear && !grab.running) {
             view.captureFrame();
@@ -42,7 +45,7 @@ Item {
 
     width: screen?.width ?? 0
     height: screen?.height ?? 0
-    onTilesChanged: rest.restart()
+    onPlacesChanged: rest.restart()
 
     Timer { id: rest; interval: 900; onTriggered: root.take() }
     Timer {

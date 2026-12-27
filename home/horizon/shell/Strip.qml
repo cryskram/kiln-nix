@@ -10,6 +10,7 @@ Item {
     signal peeked(var win, real at)
     property var over: null
     onOverChanged: over ? wait.restart() : (wait.stop(), away.restart())
+    onColumnsChanged: if (over && !columns.some(c => c.tiles.some(t => t.id === over.win.id))) over = null
     Timer { id: wait; interval: 320; onTriggered: if (root.over) root.peeked(root.over.win, root.over.at) }
     Timer { id: away; interval: 90; onTriggered: if (!root.over) root.peeked(null, 0) }
 

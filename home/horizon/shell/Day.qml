@@ -128,7 +128,7 @@ FocusScope {
                 spacing: 8
                 Repeater {
                     model: [
-                        { icon: "screenshot_region", tip: "Capture", run: () => { Ui.close(); Niri.action("screenshot"); } },
+                        { icon: "screenshot_region", tip: "Capture", run: () => Tools.capture() },
                         { icon: Tools.recording ? "stop_circle" : "videocam", tip: Tools.recording ? "Stop" : "Record", on: Tools.recording, run: () => Tools.record() },
                         { icon: "colorize", tip: "Colour", run: () => Tools.pick() },
                         { icon: "timer", tip: Tools.counting ? Tools.clock(Tools.left) : "Timer", on: Tools.counting, run: () => Ui.page = "timer" },

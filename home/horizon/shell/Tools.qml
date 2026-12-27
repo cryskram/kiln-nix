@@ -29,6 +29,11 @@ Singleton {
         ends = 0;
     }
 
+    function capture() {
+        Ui.close();
+        shutter.restart();
+    }
+
     function record() {
         if (recorder.running) {
             recorder.signal(2);
@@ -43,6 +48,9 @@ Singleton {
         picker.running = true;
     }
 
+    // Long enough for the panel to be gone from the picture.
+    Timer { id: shutter; interval: 300; onTriggered: Niri.action("screenshot") }
+
     Timer {
         interval: 500
         running: root.counting || root.recording
@@ -55,7 +63,7 @@ Singleton {
             root.left = Math.max(0, Math.round((root.ends - Date.now()) / 1000));
             if (root.left === 0) {
                 root.ends = 0;
-                Quickshell.execDetached(["notify-send", "-u", "critical", "-i", "alarm-clock", "Time is up"]);
+                Quickshell.execDetached(["notify-send", "-a", "Timer", "-u", "critical", "-i", "alarm-clock", "Time is up"]);
             }
         }
     }
@@ -74,7 +82,7 @@ Singleton {
         }
         onExited: code => {
             if (root.file !== "")
-                Quickshell.execDetached(["notify-send", "-i", "video-x-generic", code === 0 ? "Recording saved" : "The recording stopped early", root.file.replace(/.*\/([^/]+\/[^/]+)$/, "$1")]);
+                Quickshell.execDetached(["notify-send", "-a", "Recorder", "-i", "video-x-generic", code === 0 ? "Recording saved" : "The recording stopped early", root.file.replace(/.*\/([^/]+\/[^/]+)$/, "$1")]);
             root.file = "";
         }
     }
@@ -82,6 +90,6 @@ Singleton {
     Process {
         id: picker
         command: ["sh", "-c", `sleep 0.3; colour=$(niri msg pick-color | grep -oiE '#[0-9a-f]{6}' | head -1)
-            [ -n "$colour" ] && printf %s "$colour" | wl-copy && notify-send -i color-select "$colour copied"`]
+            [ -n "$colour" ] && printf %s "$colour" | wl-copy && notify-send -a "Colour picker" -i color-select "$colour copied"`]
     }
 }

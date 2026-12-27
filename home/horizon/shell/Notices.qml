@@ -99,8 +99,8 @@ Singleton {
             notice.closed.connect(() => root.hide(notice));
             if (notice.lastGeneration || Ui.locked || (Ui.saved.quiet && notice.urgency !== NotificationUrgency.Critical))
                 return;
-            // One popup per app: a newer message takes the place of the last one.
-            root.popups = [notice, ...root.popups.filter(n => n.id !== notice.id && root.appOf(n) !== root.appOf(notice))].slice(0, 3);
+            // One popup per app: a newer message replaces the last one, unless that was critical.
+            root.popups = [notice, ...root.popups.filter(n => n.id !== notice.id && (root.appOf(n) !== root.appOf(notice) || n.urgency === NotificationUrgency.Critical))].slice(0, 3);
         }
     }
 }

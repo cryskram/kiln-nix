@@ -97,16 +97,21 @@ Glass {
                             color: Qt.alpha(Theme.raised, 0.24 - index * 0.1)
                         }
                     }
-                    Label {
+                    Rectangle {
                         visible: group.extra > 0
-                        topPadding: 6
-                        leftPadding: 16
-                        text: group.open ? "Show less" : group.extra + " more"
-                        size: 13
-                        weight: 600
-                        color: Theme.sun
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: root.opened = group.open ? root.opened.filter(a => a !== group.info.app) : [...root.opened, group.info.app] }
+                        width: parent.width
+                        height: 34
+                        radius: 14
+                        color: fold.containsMouse ? Qt.alpha(Theme.text, 0.07) : "transparent"
+                        Label { x: 16; anchors.verticalCenter: parent.verticalCenter; text: group.open ? "Show less" : group.extra + " more"; size: 13; weight: 600; color: Theme.sun }
+                        Icon { anchors { right: parent.right; rightMargin: 14 } height: parent.height; text: group.open ? "expand_less" : "expand_more"; color: Theme.sun }
+                        MouseArea {
+                            id: fold
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.opened = group.open ? root.opened.filter(a => a !== group.info.app) : [...root.opened, group.info.app]
+                        }
                     }
                 }
             }
