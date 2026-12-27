@@ -30,7 +30,7 @@ dev/                      devenv fragments and project templates
 ## Nix
 
 - **Unstable packages** come from one overlay in `modules/nix.nix`. It uses `import nixpkgs-unstable { config = prev.config; }` rather than `legacyPackages`, because `legacyPackages` carries nixpkgs' default config and refuses unfree packages such as `claude-code`.
-- **`nix flake check`** builds the niri config, which runs `niri validate`. Noctalia only warns about unknown keys, so read its build log after editing. It also runs `pi/extensions/tests/`: the Google extension against a stubbed network, and `guard.nix` through pi-guard's own matcher. Those tests import pi's `pi-ai-extension-view.js` as `pi-ai`, because pi's extension loader makes the same substitution.
+- **`nix flake check`** builds the niri config, which runs `niri validate`. It also runs `pi/extensions/tests/`: the Google extension against a stubbed network, and `guard.nix` through pi-guard's own matcher. Those tests import pi's `pi-ai-extension-view.js` as `pi-ai`, because pi's extension loader makes the same substitution.
 - **Formatting** is `nix fmt` (treefmt with nixfmt, Biome and shfmt).
 - **Rebuilds and GC** go through `nh` (`nh os switch`, flake path preset). Its weekly `nh clean` replaces `nix.gc`: it also removes stale `result`/direnv GC roots and always keeps the last 5 generations, so a quiet week never deletes every rollback.
 - **Ad-hoc tools** come from `nix-index-database` (prebuilt weekly index, no local `nix-index` run): `, <cmd>` runs a command from whichever package provides it, and fish's command-not-found names that package. Nothing is installed, unlike `nix profile`.

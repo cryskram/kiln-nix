@@ -1,6 +1,6 @@
 # niri + Horizon
 
-Date: 2026-12-27. Supersedes [`hyprland-noctalia.md`](hyprland-noctalia.md); its last commit is `04aac6e`.
+Date: 2026-12-27. Supersedes [`hyprland-noctalia.md`](hyprland-noctalia.md); its last state is `8c1d8c3`.
 
 ## Why
 
