@@ -74,7 +74,6 @@ Scope {
                 source: "file://" + Ui.saved.wallpaper
                 fillMode: Image.PreserveAspectCrop
                 sourceSize: Qt.size(surface.width * 1.25, 0)
-                // Settles from slightly closer, so locking feels like stepping back.
                 NumberAnimation on scale { from: 1.05; to: 1; duration: 900; easing.type: Easing.OutCubic }
             }
             Rectangle {

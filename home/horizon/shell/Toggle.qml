@@ -29,6 +29,6 @@ Rectangle {
         height: parent.height
         text: "chevron_left"
         color: root.ink
-        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Ui.page = root.page }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ui.page = root.page }
     }
 }

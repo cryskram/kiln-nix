@@ -10,7 +10,7 @@ Singleton {
     property var workspaces: []
     property var focusedId: null
     property bool overview: false
-    property bool casting: false
+    property var casts: []
     property var strips: ({})
     property var views: ({})
 
@@ -126,13 +126,13 @@ Singleton {
             overview = data.is_open;
             break;
         case "CastsChanged":
-            casting = data.casts.some(c => c.is_active);
+            casts = data.casts;
             break;
         case "CastStartedOrChanged":
-            casting = data.cast.is_active;
+            casts = [...casts.filter(c => c.stream_id !== data.cast.stream_id), data.cast];
             break;
         case "CastStopped":
-            casting = false;
+            casts = casts.filter(c => c.stream_id !== data.stream_id);
             break;
         }
         Qt.callLater(arrange);

@@ -13,7 +13,6 @@ FocusScope {
     readonly property string query: (mode === "find" || mode === "menu" ? input.text : input.text.slice(1)).trim()
     readonly property var results: ({ menu: listMenu, sum: listSum, clip: listClips, emoji: listEmoji, run: listRun, find: listFind })[mode]()
 
-    // 0 is no match; earlier and tighter matches score higher.
     function score(text, words) {
         const t = (text ?? "").toLowerCase();
         const q = words.toLowerCase();

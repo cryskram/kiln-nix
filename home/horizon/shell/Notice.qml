@@ -36,7 +36,7 @@ Rectangle {
             width: parent.width
             height: title.height
             Label { id: title; width: parent.width - age.width - 8; text: root.notice?.summary || root.notice?.appName || ""; size: 16; weight: 700 }
-            Label { id: age; anchors.right: parent.right; y: 3; text: root.notice ? hover.hovered ? "Dismiss" : Notices.age(root.notice) : ""; size: 12; color: hover.hovered ? Theme.sun : Theme.dim; TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Notices.dismiss(root.notice) } }
+            Label { id: age; anchors.right: parent.right; y: 3; text: root.notice ? hover.hovered ? "Dismiss" : Notices.age(root.notice) : ""; size: 12; color: hover.hovered ? Theme.sun : Theme.dim; MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notices.dismiss(root.notice) } }
         }
         Label {
             width: parent.width
@@ -64,12 +64,21 @@ Rectangle {
                     width: name.implicitWidth + 26
                     height: 32
                     radius: 11
-                    color: press.hovered ? Theme.hover : Theme.raised
+                    color: press.containsMouse ? Theme.hover : Theme.raised
                     border.width: 1
                     border.color: Qt.alpha(Theme.text, 0.12)
                     Label { id: name; anchors.centerIn: parent; text: button.modelData.text; size: 14; weight: 600 }
-                    HoverHandler { id: press }
-                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { button.modelData.invoke(); Notices.hide(root.notice); } }
+                    MouseArea {
+                        id: press
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            const action = button.modelData;
+                            Notices.hide(root.notice);
+                            action.invoke();
+                        }
+                    }
                 }
             }
         }

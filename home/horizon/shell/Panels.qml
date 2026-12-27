@@ -67,7 +67,6 @@ Scope {
                     focus: true
                     transform: Translate { id: lift }
                     sourceComponent: ({ day: day, launcher: launcher, session: session, wallpaper: wallpaper, password: password })[root.wanted] ?? null
-                    // Panels rise from below, the way the sun does.
                     onLoaded: rise.restart()
                     ParallelAnimation {
                         id: rise

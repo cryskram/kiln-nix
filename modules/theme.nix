@@ -12,6 +12,8 @@ in
       noto-fonts-color-emoji
       noto-fonts-cjk-sans
       font-awesome
+      bricolage-grotesque
+      material-symbols
     ];
     fontconfig.defaultFonts = {
       sansSerif = [ fonts.ui ];

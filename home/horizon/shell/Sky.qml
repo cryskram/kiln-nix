@@ -54,7 +54,6 @@ Singleton {
     }
 
     Timer {
-        // Every half hour, or each minute until the first answer (the network may still be coming up).
         interval: root.report ? 1800000 : 60000
         running: true
         repeat: true

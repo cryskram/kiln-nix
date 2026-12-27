@@ -94,12 +94,10 @@ let
     pkgs.writeShellApplication { inherit name runtimeInputs text; };
 
   horizon = script "horizon" [ pkgs.quickshell ] ''
-    # Usage: horizon toggle day|launcher|session|wallpaper, horizon page wifi, horizon search ";"
     exec quickshell -c horizon ipc call shell "$@"
   '';
 
   lock = script "horizon-lock" [ horizon pkgs.swaylock pkgs.coreutils ] ''
-    # Returns once the screen is locked; swaylock takes over if Horizon does not answer.
     if timeout 3 horizon lock >/dev/null 2>&1; then
       for _ in $(seq 30); do
         [ "$(timeout 1 horizon locked 2>/dev/null)" = true ] && exit 0
@@ -110,7 +108,6 @@ let
   '';
 
   menu = script "horizon-menu" [ horizon pkgs.coreutils ] ''
-    # Usage: printf 'one\ntwo\n' | horizon-menu "Prompt"
     dir=$(mktemp -d)
     trap 'rm -rf "$dir"' EXIT
     mkfifo "$dir/out"
@@ -155,14 +152,11 @@ in
     pkgs.brightnessctl
     pkgs.playerctl
     pkgs.satty
-    pkgs.bricolage-grotesque
-    pkgs.material-symbols
     inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   xdg.configFile = {
     "quickshell/horizon".source = shell;
-    # Claude and OpenCode Go reuse their CLIs' logins; the rest have none here.
     "ai-usagebar/config.toml".source = (pkgs.formats.toml { }).generate "ai-usagebar.toml" {
       ui.primary = "anthropic";
       anthropic.enabled = true;
@@ -175,7 +169,10 @@ in
 
   systemd.user.services = {
     horizon = lib.recursiveUpdate (service "Horizon desktop shell" (lib.getExe start)) {
-      Unit.X-Restart-Triggers = [ "${shell}" ];
+      Unit = {
+        X-Restart-Triggers = [ "${shell}" ];
+        StartLimitIntervalSec = 0;
+      };
       Service.Environment = [ "QS_ICON_THEME=${tokens.icons.name}" ];
     };
     horizon-idle = service "Lock and screen off when idle" (

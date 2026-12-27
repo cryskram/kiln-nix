@@ -93,10 +93,10 @@ PanelWindow {
             spacing: 17
 
             BarItem {
-                visible: Niri.casting
+                visible: Niri.casts.some(c => c.is_active)
                 icon: "screen_share"
                 tint: Theme.bad
-                onTapped: Niri.action("stop-cast")
+                onTapped: Niri.casts.forEach(c => Niri.action("stop-cast", "--session-id", String(c.session_id)))
             }
             Row {
                 visible: SystemTray.items.values.length > 0

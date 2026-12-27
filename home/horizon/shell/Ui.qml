@@ -39,7 +39,6 @@ Singleton {
         query = "";
     }
 
-    // Reply to a waiting horizon-menu script.
     function answer(text) {
         const dir = menu?.dir;
         menu = null;
