@@ -33,8 +33,8 @@ ShellRoot {
         function bar(): void { Ui.saved.island = !Ui.saved.island; }
         function record(): void { Tools.record(); }
         function menu(prompt: string, dir: string): void {
-            Ui.open("launcher");
             Ui.menu = { prompt, dir };
+            Ui.open("launcher");
         }
     }
 }

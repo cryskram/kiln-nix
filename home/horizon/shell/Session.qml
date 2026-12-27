@@ -47,11 +47,13 @@ FocusScope {
                     height: 134
                     radius: 22
                     color: lit ? Theme.sun : "transparent"
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    scale: hit.pressed ? 0.94 : 1
+                    Behavior on scale { Glide { duration: Motion.quick } }
+                    Behavior on color { ColorAnimation { duration: Motion.normal } }
                     Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 28; text: choice.modelData.icon; size: 42; color: choice.lit ? Theme.night : Theme.text }
                     Label { anchors.horizontalCenter: parent.horizontalCenter; y: 88; text: choice.modelData.text; size: 17; weight: 600; color: choice.lit ? Theme.night : Theme.text }
                     HoverHandler { cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) root.current = choice.index }
-                    TapHandler { onTapped: root.choose(choice.index) }
+                    TapHandler { id: hit; onTapped: root.choose(choice.index) }
                 }
             }
         }

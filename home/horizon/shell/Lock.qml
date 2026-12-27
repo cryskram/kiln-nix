@@ -5,12 +5,12 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 
-// The time stands on the wallpaper's horizon and is mirrored in its water.
 Scope {
     id: root
     readonly property bool secure: lock.secure
     property string entry: ""
     property string problem: ""
+    property bool leaving: false
 
     // The marker outlives a crash, so a restarted shell takes the lock back.
     readonly property string marker: Quickshell.env("XDG_RUNTIME_DIR") + "/horizon.locked"
@@ -26,13 +26,22 @@ Scope {
         lock.locked = true;
     }
 
+    // The clock sinks below the horizon first; the timer unlocks whatever the picture does.
     function release() {
+        leaving = true;
+        sink.restart();
+    }
+
+    function open() {
+        leaving = false;
         lock.locked = false;
         Ui.locked = false;
         entry = "";
         problem = "";
         Quickshell.execDetached(["rm", "-f", marker]);
     }
+
+    Timer { id: sink; interval: Motion.still ? 1 : 300; onTriggered: root.open() }
 
     Process {
         running: true
@@ -67,6 +76,10 @@ Scope {
             readonly property bool bright: place?.bright ?? false
             readonly property color ink: bright ? Theme.night : "#fff5ec"
             readonly property int big: Math.round(height * 0.34)
+            property real rise: 0
+            Component.onCompleted: rise = 1
+            Connections { target: root; function onLeavingChanged() { if (root.leaving) surface.rise = 0; } }
+            Behavior on rise { NumberAnimation { duration: root.leaving ? 260 : Motion.still ? 0 : 900; easing.type: root.leaving ? Easing.InCubic : Easing.OutCubic } }
 
             Image {
                 id: photo
@@ -86,15 +99,22 @@ Scope {
                 }
             }
 
-            Label {
+            Item {
                 id: clock
                 x: surface.width * 0.057
-                y: surface.line - baselineOffset
-                text: Sky.time
-                size: surface.big
-                weight: 800
-                color: surface.ink
-                elide: Text.ElideNone
+                y: surface.line - height
+                width: face.width
+                height: face.baselineOffset
+                clip: true
+                Label {
+                    id: face
+                    y: (1 - surface.rise) * height
+                    text: Sky.time
+                    size: surface.big
+                    weight: 800
+                    color: surface.ink
+                    elide: Text.ElideNone
+                }
             }
             Item {
                 visible: surface.place !== null
@@ -106,12 +126,12 @@ Scope {
                 opacity: surface.bright ? 0.28 : 0.34
                 Item {
                     width: parent.width
-                    height: clock.baselineOffset
-                    transform: Scale { yScale: -0.62; origin.y: clock.baselineOffset * 0.3827 }
+                    height: clock.height
+                    transform: Scale { yScale: -0.62; origin.y: clock.height * 0.3827 }
                     clip: true
                     layer.enabled: true
                     layer.effect: MultiEffect { blurEnabled: true; blur: 0.25; blurMax: 32 }
-                    Label { text: Sky.time; size: surface.big; weight: 800; elide: Text.ElideNone; color: surface.bright ? Theme.night : Qt.tint(Theme.accent, Qt.alpha(Theme.sun, 0.45)) }
+                    Label { y: face.y; text: Sky.time; size: surface.big; weight: 800; elide: Text.ElideNone; color: surface.bright ? Theme.night : Qt.tint(Theme.accent, Qt.alpha(Theme.sun, 0.45)) }
                 }
             }
 
@@ -120,11 +140,13 @@ Scope {
                 text: Qt.formatDate(Sky.now, "dddd d MMMM") + (Sky.current ? ", " + Sky.temperature + " and " + Sky.summary.toLowerCase() : "")
                 size: 24
                 color: surface.ink
+                opacity: surface.rise
             }
 
             Column {
                 anchors { right: parent.right; rightMargin: surface.width * 0.057; bottom: parent.bottom; bottomMargin: surface.height * 0.06 }
                 spacing: 10
+                opacity: surface.rise
                 Label { anchors.right: parent.right; text: root.problem; color: surface.bright ? "#8a1c3a" : Theme.sun; size: 16; weight: 600 }
                 Rectangle {
                     id: box
@@ -159,7 +181,7 @@ Scope {
                 focus: true
                 opacity: 0
                 echoMode: TextInput.Password
-                enabled: !pam.active
+                enabled: !pam.active && !root.leaving
                 Component.onCompleted: forceActiveFocus()
                 onEnabledChanged: if (enabled) { text = ""; forceActiveFocus(); }
                 onTextEdited: { root.entry = text; root.problem = ""; }

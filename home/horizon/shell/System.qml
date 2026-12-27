@@ -18,6 +18,7 @@ Singleton {
     readonly property bool micMuted: source?.audio?.muted ?? false
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
     readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream && n.isSink && n.audio)
+    readonly property bool listening: Pipewire.nodes.values.some(n => n.isStream && !n.isSink && n.audio)
     readonly property string volumeIcon: muted || volume === 0 ? "volume_off" : volume < 0.4 ? "volume_down" : "volume_up"
 
     property real brightness: 0
@@ -29,12 +30,28 @@ Singleton {
     readonly property bool charging: !UPower.onBattery
     readonly property string batteryIcon: charging ? "battery_charging_full" : charge > 94 ? "battery_full" : charge < 10 ? "battery_alert" : "battery_" + Math.min(6, Math.floor(charge / 14)) + "_bar"
 
+    property int warned: 100
+    onChargeChanged: warn()
+    onChargingChanged: warn()
+
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var wired: Networking.devices.values.find(d => d.type === DeviceType.Wired && d.connected) ?? null
     readonly property var network: wifi?.networks.values.find(n => n.connected) ?? null
     readonly property string networkIcon: wired ? "lan" : !Networking.wifiEnabled ? "wifi_off" : !network ? "signal_wifi_bad" : network.signalStrength > 0.66 ? "wifi" : network.signalStrength > 0.33 ? "wifi_2_bar" : "wifi_1_bar"
 
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values.find(p => p.trackTitle) ?? null
+
+    function warn() {
+        if (charging || !hasBattery || !battery.ready || charge < 1) {
+            warned = 100;
+            return;
+        }
+        const step = [5, 10, 20].find(s => charge <= s);
+        if (!step || step >= warned)
+            return;
+        warned = step;
+        Quickshell.execDetached(["notify-send", "-a", "Battery", "-i", "battery-caution", "-u", step < 20 ? "critical" : "normal", "Battery at " + charge + "%", step < 20 ? "Plug in soon, or the laptop will turn off." : "Consider plugging in."]);
+    }
 
     function setVolume(value) {
         if (sink?.audio) {

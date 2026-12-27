@@ -9,7 +9,8 @@ FocusScope {
     property var clips: []
     property var emoji: []
     property var choices: []
-    readonly property string mode: Ui.menu ? "menu" : ({ "=": "sum", ";": "clip", ":": "emoji", ">": "run" })[input.text[0]] ?? "find"
+    property var menu: Ui.menu
+    readonly property string mode: menu ? "menu" : ({ "=": "sum", ";": "clip", ":": "emoji", ">": "run" })[input.text[0]] ?? "find"
     readonly property string query: (mode === "find" || mode === "menu" ? input.text : input.text.slice(1)).trim()
     readonly property var results: ({ menu: listMenu, sum: listSum, clip: listClips, emoji: listEmoji, run: listRun, find: listFind })[mode]()
 
@@ -66,7 +67,8 @@ FocusScope {
             ["lock", "Lock", "Lock the screen", () => Quickshell.execDetached(["horizon-lock"])],
             ["wallpaper", "Wallpaper", "Choose another wallpaper", () => Qt.callLater(() => Ui.open("wallpaper"))],
             ["power_settings_new", "Power", "Log out, sleep, restart or shut down", () => Qt.callLater(() => Ui.open("session"))],
-            ["toolbar", "Bar style", "Switch between the open bar and the island", () => Ui.saved.island = !Ui.saved.island],
+            ["toolbar", "Bar style", "With or without a glass background", () => Ui.saved.island = !Ui.saved.island],
+            ["animation", "Animations", Ui.saved.still ? "Turn movement on" : "Turn movement off", () => Ui.saved.still = !Ui.saved.still],
             ["videocam", Tools.recording ? "Stop recording" : "Record screen", "Drag an area, or click for the whole screen", () => Qt.callLater(Tools.record)],
             ["colorize", "Pick a colour", "Copy a colour from the screen", () => Qt.callLater(Tools.pick)],
             ["content_paste", "Clipboard", "Things you copied", () => Qt.callLater(() => { Ui.query = ";"; Ui.open("launcher"); })]
@@ -129,9 +131,9 @@ FocusScope {
         Ui.close();
     }
 
-    Component.onCompleted: { input.text = Ui.query; Ui.query = ""; input.forceActiveFocus(); }
+    Component.onCompleted: { menu = Ui.menu; input.text = Ui.query; Ui.query = ""; input.forceActiveFocus(); }
     onResultsChanged: list.currentIndex = 0
-    Connections { target: Ui; function onQueryChanged() { if (Ui.query !== "") { input.text = Ui.query; Ui.query = ""; } } }
+    Connections { target: Ui; function onMenuChanged() { if (Ui.menu) root.menu = Ui.menu; } function onQueryChanged() { if (Ui.query !== "") { input.text = Ui.query; Ui.query = ""; } } }
 
     Process {
         running: root.mode === "clip"
@@ -143,7 +145,7 @@ FocusScope {
         onLoaded: root.emoji = text().split("\n").filter(l => l).map(l => ({ glyph: l.split("\t")[0], name: l.split("\t")[1] }))
     }
     FileView {
-        path: Ui.menu ? Ui.menu.dir + "/in" : ""
+        path: root.menu ? root.menu.dir + "/in" : ""
         onLoaded: root.choices = text().split("\n").filter(l => l)
     }
 
@@ -175,7 +177,7 @@ FocusScope {
                 color: Theme.sun
                 SequentialAnimation on opacity { loops: Animation.Infinite; PauseAnimation { duration: 600 } NumberAnimation { to: 0.2; duration: 200 } NumberAnimation { to: 1; duration: 200 } }
             }
-            Label { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; x: 10; text: Ui.menu?.prompt ?? "Where to?"; size: 23; weight: 600; color: Qt.alpha(Theme.text, 0.3) }
+            Label { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; x: 10; text: root.menu?.prompt ?? "Where to?"; size: 23; weight: 600; color: Qt.alpha(Theme.text, 0.3) }
 
             onAccepted: root.choose()
             Keys.onPressed: event => {
@@ -201,7 +203,9 @@ FocusScope {
             clip: true
             spacing: 2
             model: root.results.length
-            highlightMoveDuration: 90
+            highlightMoveDuration: Motion.quick
+            highlight: Rectangle { radius: 14; color: Qt.alpha(Theme.sun, 0.17) }
+            Behavior on height { Glide {} }
             boundsBehavior: Flickable.StopAtBounds
             delegate: Entry {
                 id: row
@@ -232,7 +236,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 24
                 Repeater {
-                    model: Ui.menu ? [] : [["=", "sum"], [";", "clipboard"], [":", "emoji"], [">", "command"]]
+                    model: root.menu ? [] : [["=", "sum"], [";", "clipboard"], [":", "emoji"], [">", "command"]]
                     Label {
                         required property var modelData
                         textFormat: Text.StyledText

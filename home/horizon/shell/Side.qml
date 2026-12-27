@@ -9,9 +9,19 @@ Glass {
     id: root
     readonly property var titles: ({ notifications: "Notifications", wifi: "Wi-Fi", bluetooth: "Bluetooth", sound: "Sound", vpn: "VPN", usage: "AI usage", weather: "Weather", system: "System", timer: "Timer" })
     readonly property string page: Ui.page in titles ? Ui.page : "notifications"
+    property var opened: []
+    property bool settled: false
 
     width: 380
     height: Math.min(820, head.height + list.contentHeight + 40)
+    Behavior on height { enabled: root.settled; Glide {} }
+    onPageChanged: turn.restart()
+    Timer { running: true; interval: 120; onTriggered: root.settled = true }
+    ParallelAnimation {
+        id: turn
+        NumberAnimation { target: list; property: "opacity"; from: 0; to: 1; duration: Motion.normal }
+        NumberAnimation { target: slip; property: "x"; from: 24; to: 0; duration: Motion.slow; easing.type: Motion.enter }
+    }
     clip: true
     MouseArea { anchors.fill: parent }
 
@@ -34,6 +44,7 @@ Glass {
 
     Flickable {
         id: list
+        transform: Translate { id: slip }
         anchors { fill: parent; topMargin: head.height; leftMargin: 12; rightMargin: 12; bottomMargin: 16 }
         contentHeight: content.implicitHeight
         clip: true
@@ -59,8 +70,45 @@ Glass {
             spacing: 8
             Note { visible: Notices.all.length === 0; text: "Nothing new. Messages from apps will wait here." }
             Repeater {
-                model: Notices.all
-                Notice { required property var modelData; notice: modelData; width: parent.width; color: Theme.raised }
+                model: Notices.groups.length
+                Column {
+                    id: group
+                    required property int index
+                    readonly property var info: Notices.groups[index] ?? null
+                    readonly property int extra: (info?.items.length ?? 1) - 1
+                    readonly property bool open: root.opened.includes(info?.app)
+                    width: parent.width
+                    spacing: open ? 6 : 0
+
+                    Repeater {
+                        model: group.open ? group.info.items : (group.info?.items ?? []).slice(0, 1)
+                        Notice { required property var modelData; notice: modelData; width: group.width; color: Theme.raised }
+                    }
+                    // The edges of the messages underneath.
+                    Repeater {
+                        model: group.open ? 0 : Math.min(2, group.extra)
+                        Rectangle {
+                            required property int index
+                            anchors.horizontalCenter: parent?.horizontalCenter
+                            width: group.width - 28 * (index + 1)
+                            height: 6
+                            bottomLeftRadius: 10
+                            bottomRightRadius: 10
+                            color: Qt.alpha(Theme.raised, 0.24 - index * 0.1)
+                        }
+                    }
+                    Label {
+                        visible: group.extra > 0
+                        topPadding: 6
+                        leftPadding: 16
+                        text: group.open ? "Show less" : group.extra + " more"
+                        size: 13
+                        weight: 600
+                        color: Theme.sun
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: root.opened = group.open ? root.opened.filter(a => a !== group.info.app) : [...root.opened, group.info.app] }
+                    }
+                }
             }
         }
     }

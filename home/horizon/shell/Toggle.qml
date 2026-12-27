@@ -15,11 +15,13 @@ Rectangle {
     height: 50
     radius: on ? 16 : 25
     color: on ? Theme.calm : hover.hovered ? Theme.hover : Theme.raised
-    Behavior on radius { NumberAnimation { duration: 160 } }
-    Behavior on color { ColorAnimation { duration: 160 } }
+    scale: press.pressed ? 0.96 : 1
+    Behavior on scale { Glide { duration: Motion.quick } }
+    Behavior on radius { Glide {} }
+    Behavior on color { ColorAnimation { duration: Motion.normal } }
 
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-    TapHandler { onTapped: root.tapped() }
+    TapHandler { id: press; onTapped: root.tapped() }
     Icon { x: 16; height: parent.height; text: root.icon; size: 21; color: root.ink }
     Label { x: 46; width: parent.width - x - (root.page ? 34 : 14); anchors.verticalCenter: parent.verticalCenter; text: root.text; weight: 600; color: root.ink }
     Icon {

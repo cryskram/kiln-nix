@@ -17,7 +17,7 @@ Rectangle {
         height: parent.height
         radius: parent.radius
         color: root.tint
-        Behavior on width { enabled: !area.pressed; NumberAnimation { duration: 120 } }
+        Behavior on width { enabled: !area.pressed; Glide {} }
     }
     Icon { x: 15; height: parent.height; text: root.icon; size: 23; color: Theme.night }
     MouseArea {

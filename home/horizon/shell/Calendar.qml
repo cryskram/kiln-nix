@@ -14,7 +14,8 @@ Item {
         return d;
     }
 
-    implicitHeight: grid.height
+    implicitHeight: 24 + 38 * (month ? 6 : 1)
+    Behavior on implicitHeight { Glide { duration: Motion.slow } }
     clip: true
 
     Grid {

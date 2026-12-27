@@ -143,8 +143,11 @@ FocusScope {
                         color: modelData.on ? Theme.sun : aim.hovered ? Theme.hover : Theme.raised
                         Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 8; text: tool.modelData.icon; size: 21; color: tool.modelData.on ? Theme.night : Theme.text }
                         Label { anchors.horizontalCenter: parent.horizontalCenter; y: 32; text: tool.modelData.tip; size: 12; color: tool.modelData.on ? Theme.night : Theme.soft }
+                        scale: poke.pressed ? 0.93 : 1
+                        Behavior on scale { Glide { duration: Motion.quick } }
+                        Behavior on color { ColorAnimation { duration: Motion.normal } }
                         HoverHandler { id: aim; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: tool.modelData.run() }
+                        TapHandler { id: poke; onTapped: tool.modelData.run() }
                     }
                 }
             }
@@ -168,7 +171,7 @@ FocusScope {
                                 height: 6
                                 radius: 3
                                 color: Theme.raised
-                                Rectangle { height: 6; radius: 3; width: parent.width * Math.max(0, Math.min(1, gauge.modelData[1])); color: gauge.modelData[1] > 0.88 ? Theme.bad : gauge.modelData[3]; Behavior on width { NumberAnimation { duration: 400 } } }
+                                Rectangle { height: 6; radius: 3; width: parent.width * Math.max(0, Math.min(1, gauge.modelData[1])); color: gauge.modelData[1] > 0.88 ? Theme.bad : gauge.modelData[3]; Behavior on width { Glide { duration: Motion.slow } } }
                             }
                         }
                     }
@@ -181,7 +184,7 @@ FocusScope {
                 width: parent.width
                 height: 34
                 visible: System.hasBattery
-                Icon { text: System.batteryIcon; height: 34; color: Theme.good }
+                Icon { text: System.batteryIcon; height: 34; color: !System.charging && System.charge < 15 ? Theme.bad : Theme.good }
                 Label {
                     x: 28
                     anchors.verticalCenter: parent.verticalCenter

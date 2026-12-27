@@ -17,7 +17,9 @@ Rectangle {
 
     implicitHeight: detail ? 60 : 48
     radius: compact ? 14 : 18
-    color: lit ? Qt.alpha(Theme.sun, 0.16) : hover.hovered ? Qt.alpha(Theme.text, 0.07) : "transparent"
+    color: lit && !compact ? Qt.alpha(Theme.sun, 0.16) : hover.hovered && !lit ? Qt.alpha(Theme.text, 0.07) : "transparent"
+
+    Behavior on color { ColorAnimation { duration: Motion.quick } }
 
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { onTapped: root.tapped() }

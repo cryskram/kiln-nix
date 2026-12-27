@@ -7,25 +7,56 @@ PanelWindow {
     id: bar
     readonly property string output: screen?.name ?? ""
     readonly property bool island: Ui.saved.island
-    readonly property var level: island && Ui.screen === output ? Ui.level : null
+    property var peek: null
 
     color: "transparent"
-    implicitHeight: 120
+    implicitHeight: 340
     exclusiveZone: 48
-    mask: Region { x: bar.island ? frame.x : 0; width: bar.island ? frame.width : bar.width; height: 48 }
-    BackgroundEffect.blurRegion: Region { x: frame.x; y: frame.y; width: bar.island ? frame.width : 0; height: bar.island ? frame.height : 0; radius: 20 }
+    mask: Region { width: bar.width; height: 48 }
+    BackgroundEffect.blurRegion: Region {
+        PillRegion { pill: leftPill }
+        PillRegion { pill: middlePill }
+        PillRegion { pill: rightPill }
+        Region { x: preview.x; y: preview.y; width: preview.opacity > 0.4 ? preview.width : 0; height: preview.opacity > 0.4 ? preview.height : 0; radius: 20 }
+    }
     WlrLayershell.namespace: "horizon-bar"
     anchors { top: true; left: true; right: true }
+
+    component PillRegion: Region {
+        property Item pill
+        x: pill.x
+        y: pill.y
+        width: pill.visible ? pill.width : 0
+        height: pill.visible ? pill.height : 0
+        radius: 19
+    }
+
+    component Pill: Glass {
+        property Item over
+        property int inset: 14
+        x: content.x + over.x - inset
+        y: 5
+        width: over.width + 2 * inset
+        height: 38
+        radius: 19
+        visible: bar.island && over.width > 0
+        Behavior on x { Glide {} }
+        Behavior on width { Glide {} }
+    }
 
     IdleInhibitor {
         window: bar
         enabled: Ui.awake
     }
 
+    Snapshots { id: snapshots; screen: bar.screen; covered: preview.visible; y: bar.height + 20 }
+
     // No bar background, only shade falling from the top edge.
     Rectangle {
-        anchors.fill: parent
-        visible: !bar.island
+        width: parent.width
+        height: 120
+        opacity: bar.island ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: Motion.slow } }
         gradient: Gradient {
             GradientStop { position: 0; color: Qt.alpha(Theme.night, 0.9) }
             GradientStop { position: 0.4; color: Qt.alpha(Theme.night, 0.5) }
@@ -33,44 +64,24 @@ PanelWindow {
         }
     }
 
-    Glass {
-        id: frame
-        readonly property real wanted: bar.level ? 280 : left.width + right.width + 58 + (strip.visible ? strip.width + 26 : 0)
-        width: bar.island ? wanted : parent.width - 40
-        height: bar.island ? 40 : 34
-        x: (parent.width - width) / 2
-        y: bar.island ? 6 : 8
-        radius: 20
-        color: bar.island ? Theme.glass : "transparent"
-        border.width: bar.island ? 1 : 0
-        clip: bar.island
-        Behavior on width { enabled: bar.island; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+    Pill { id: leftPill; over: left }
+    Pill { id: middlePill; over: strip; inset: 10 }
+    Pill { id: rightPill; over: right }
 
-    Item {
-        anchors.fill: parent
-        opacity: bar.level ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 140 } }
-        Icon { x: 18; height: parent.height; text: bar.level?.icon ?? ""; size: 20; color: Theme.sun }
-        Rectangle {
-            x: 50
-            width: parent.width - 108
-            height: 6
-            radius: 3
-            anchors.verticalCenter: parent.verticalCenter
-            color: Theme.raised
-            Rectangle { height: 6; radius: 3; color: Theme.sun; width: parent.width * Math.min(1, bar.level?.value ?? 0) }
-        }
-        Label { anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } text: Math.round((bar.level?.value ?? 0) * 100); size: 15; weight: 700 }
+    Preview {
+        id: preview
+        peek: bar.peek
+        room: bar.width
+        picture: snapshots.shots[bar.peek?.win.id] ?? ""
     }
 
     Item {
-        x: bar.island ? 16 : 0
+        id: content
+        x: bar.island ? 26 : 20
+        y: 7
         width: parent.width - 2 * x
         height: 34
-        anchors.verticalCenter: parent.verticalCenter
-        opacity: bar.level ? 0 : 1
-        enabled: !bar.level
-        Behavior on opacity { NumberAnimation { duration: 140 } }
+        Behavior on x { Glide {} }
 
         Row {
             id: left
@@ -85,9 +96,12 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 3
                     Repeater {
-                        model: Niri.workspacesOn(bar.output)
+                        model: Niri.workspacesOn(bar.output).length
                         Rectangle {
-                            required property var modelData
+                            required property int index
+                            readonly property var modelData: Niri.workspacesOn(bar.output)[index] ?? {}
+                            Behavior on width { Glide {} }
+                            Behavior on color { ColorAnimation { duration: Motion.normal } }
                             width: modelData.is_active ? 18 : modelData.active_window_id === null ? 5 : 10
                             height: Math.min(4, 30 / Math.max(1, Niri.workspacesOn(bar.output).length) - 2)
                             radius: 2
@@ -108,7 +122,6 @@ PanelWindow {
             }
             Label {
                 readonly property var win: Niri.windows[Niri.activeOn(bar.output)?.active_window_id]
-                visible: !bar.island
                 text: win?.title ?? ""
                 color: Theme.soft
                 width: Math.min(implicitWidth, Math.max(0, bar.width / 2 - 100 - strip.implicitWidth / 2 - 40))
@@ -119,9 +132,11 @@ PanelWindow {
         Strip {
             id: strip
             output: bar.output
-            room: bar.island ? bar.width * 0.3 : Math.max(200, bar.width - 2 * right.width - 140)
-            x: bar.island ? left.width + 26 : (parent.width - width) / 2
+            room: Math.max(200, bar.width - 2 * right.width - 160)
+            x: (parent.width - width) / 2
             y: 5
+            onPeeked: (win, at) => bar.peek = win ? { win, x: content.x + x + at } : null
+            onOverChanged: if (over) snapshots.take()
         }
 
         Row {
@@ -129,6 +144,7 @@ PanelWindow {
             anchors.right: parent.right
             height: parent.height
             spacing: 17
+            move: Transition { Glide { properties: "x" } }
 
             BarItem {
                 visible: Tools.recording
@@ -146,10 +162,10 @@ PanelWindow {
                 onMiddle: Tools.cancel()
             }
             BarItem {
-                visible: Niri.casts.some(c => c.is_active)
+                visible: Niri.shared.length > 0
                 icon: "screen_share"
                 tint: Theme.bad
-                onTapped: Niri.casts.forEach(c => Niri.action("stop-cast", "--session-id", String(c.session_id)))
+                onTapped: Niri.shared.forEach(c => Niri.action("stop-cast", "--session-id", String(c.session_id)))
             }
             Row {
                 visible: SystemTray.items.values.length > 0
@@ -168,6 +184,12 @@ PanelWindow {
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: trayMenu.open() }
                     }
                 }
+            }
+            BarItem {
+                visible: System.listening
+                icon: "mic"
+                tint: Theme.sun
+                onTapped: Ui.toggle("day", "sound")
             }
             BarItem {
                 visible: System.player?.isPlaying ?? false
@@ -213,13 +235,12 @@ PanelWindow {
             }
             Label {
                 text: Sky.time
-                size: bar.island ? 20 : 25
+                size: bar.island ? 21 : 25
                 weight: 700
                 anchors.verticalCenter: parent.verticalCenter
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: Ui.toggle("day") }
             }
         }
-    }
     }
 }

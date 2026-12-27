@@ -94,12 +94,21 @@ hotkey-overlay {
 
 animations {
     window-open {
-        duration-ms 220
-        curve "ease-out-expo"
+        duration-ms 340
+        curve "cubic-bezier" 0.22 1 0.36 1
     }
     window-close {
         duration-ms 160
         curve "ease-out-quad"
+    }
+    window-movement {
+        spring damping-ratio=0.95 stiffness=700 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=0.95 stiffness=700 epsilon=0.0001
+    }
+    overview-open-close {
+        spring damping-ratio=0.95 stiffness=700 epsilon=0.0001
     }
     horizontal-view-movement {
         spring damping-ratio=0.95 stiffness=700 epsilon=0.0001
@@ -157,7 +166,7 @@ binds {
     Mod+V hotkey-overlay-title="Clipboard" { spawn "horizon" "search" ";"; }
     Mod+Period hotkey-overlay-title="Emoji" { spawn "horizon" "search" ":"; }
     Mod+Y hotkey-overlay-title="Wallpaper" { spawn "horizon" "toggle" "wallpaper"; }
-    Mod+B hotkey-overlay-title="Bar style: open or island" { spawn "horizon" "bar"; }
+    Mod+B hotkey-overlay-title="Glass behind the bar on or off" { spawn "horizon" "bar"; }
     Mod+X hotkey-overlay-title="Power menu" { spawn "horizon" "toggle" "session"; }
     Mod+Alt+L hotkey-overlay-title="Lock" { spawn "horizon-lock"; }
     Mod+Alt+V hotkey-overlay-title="VPN" { spawn "vpn-toggle"; }

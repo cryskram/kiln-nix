@@ -46,7 +46,7 @@ FocusScope {
             clip: true
             focus: true
             model: root.files
-            highlightMoveDuration: 200
+            highlightMoveDuration: Motion.slow
             preferredHighlightBegin: width / 2 - 133
             preferredHighlightEnd: width / 2 + 133
             highlightRangeMode: ListView.ApplyRange
@@ -64,6 +64,8 @@ FocusScope {
                 radius: 18
                 color: Theme.raised
                 border.width: ListView.isCurrentItem ? 3 : 0
+                scale: ListView.isCurrentItem ? 1 : 0.93
+                Behavior on scale { Glide {} }
                 border.color: Theme.sun
                 Image { anchors.fill: parent; source: "file://" + thumb.modelData; sourceSize: Qt.size(400, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }

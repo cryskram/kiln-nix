@@ -11,6 +11,7 @@ Singleton {
     property var focusedId: null
     property bool overview: false
     property var casts: []
+    readonly property var shared: casts.filter(c => c.is_active && c.kind === "PipeWire")
     property var strips: ({})
     property var views: ({})
 

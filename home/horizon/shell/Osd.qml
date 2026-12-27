@@ -8,28 +8,31 @@ PanelWindow {
     property string icon
     property real value
     property bool ready: false
+    property bool shown: false
+    property real progress: shown ? 1 : 0
+    Behavior on progress { Glide { duration: win.shown ? Motion.slow : Motion.normal } }
 
     function show(name, level) {
         if (!ready || Ui.panel === "day")
             return;
         icon = name;
         value = level;
-        Ui.level = { icon: name, value: level };
+        shown = true;
         hide.restart();
     }
 
     screen: Quickshell.screens.find(s => s.name === Ui.screen) ?? Quickshell.screens[0]
-    visible: Ui.level !== null && !Ui.saved.island
+    visible: progress > 0
     color: "transparent"
     implicitWidth: 300
-    implicitHeight: 64
+    implicitHeight: 110
     exclusionMode: ExclusionMode.Ignore
     mask: Region {}
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "horizon-osd"
     anchors { bottom: true }
-    margins { bottom: 70 }
-    BackgroundEffect.blurRegion: Region { item: card; radius: 32 }
+    margins { bottom: 34 }
+    BackgroundEffect.blurRegion: Region { y: card.y; width: win.progress > 0.4 ? card.width : 0; height: win.progress > 0.4 ? card.height : 0; radius: 32 }
 
     Connections {
         target: System
@@ -42,11 +45,14 @@ PanelWindow {
         function onSourceChanged() { win.ready = false; settle.restart(); }
     }
     Timer { id: settle; interval: 1500; running: true; onTriggered: win.ready = true }
-    Timer { id: hide; interval: 1400; onTriggered: Ui.level = null }
+    Timer { id: hide; interval: 1400; onTriggered: win.shown = false }
 
     Glass {
         id: card
-        anchors.fill: parent
+        width: parent.width
+        height: 64
+        y: 46 * (1 - win.progress)
+        opacity: win.progress
         radius: 32
         Icon { x: 22; height: parent.height; text: win.icon; size: 25; color: Theme.sun }
         Rectangle {
@@ -56,7 +62,7 @@ PanelWindow {
             radius: 4
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.raised
-            Rectangle { height: 8; radius: 4; color: Theme.sun; width: parent.width * Math.min(1, win.value); Behavior on width { NumberAnimation { duration: 100 } } }
+            Rectangle { height: 8; radius: 4; color: Theme.sun; width: parent.width * Math.min(1, win.value); Behavior on width { Glide { duration: Motion.quick } } }
         }
         Label { anchors { right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter } text: Math.round(win.value * 100); size: 17; weight: 700 }
     }

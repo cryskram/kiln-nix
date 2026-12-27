@@ -38,7 +38,7 @@ PanelWindow {
             running: false
             from: 0
             to: 1
-            duration: 700
+            duration: Motion.still ? 0 : 700
             easing.type: Easing.InOutQuad
             onFinished: below.source = above.source
         }

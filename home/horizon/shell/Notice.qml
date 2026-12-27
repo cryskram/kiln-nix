@@ -6,6 +6,7 @@ Rectangle {
     id: root
     property var notice
     property bool popup: false
+    property int more: 0
 
     implicitHeight: Math.max(66, text.height + 28)
     radius: 22
@@ -50,6 +51,7 @@ Rectangle {
             linkColor: Theme.calm
             onLinkActivated: link => Qt.openUrlExternally(link)
         }
+        Label { visible: root.popup && root.more > 0; text: root.more + " more waiting"; size: 12; color: Theme.dim }
         Flow {
             width: parent.width
             topPadding: 6
