@@ -11,13 +11,13 @@ PanelWindow {
 
     color: "transparent"
     implicitHeight: 340
-    exclusiveZone: 48
-    mask: Region { width: bar.width; height: 48 }
+    exclusiveZone: Ui.bar
+    mask: Region { width: bar.width; height: 42 }
     BackgroundEffect.blurRegion: Region {
         PillRegion { pill: leftPill }
         PillRegion { pill: middlePill }
         PillRegion { pill: rightPill }
-        Region { x: preview.x; y: preview.y; width: preview.opacity > 0.4 ? preview.width : 0; height: preview.opacity > 0.4 ? preview.height : 0; radius: 20 }
+        Region { x: preview.x; y: preview.y; width: preview.opacity > 0.4 ? preview.width : 0; height: preview.opacity > 0.4 ? preview.height : 0; radius: 16 }
     }
     WlrLayershell.namespace: "horizon-bar"
     anchors { top: true; left: true; right: true }
@@ -28,17 +28,17 @@ PanelWindow {
         y: pill.y
         width: pill.visible ? pill.width : 0
         height: pill.visible ? pill.height : 0
-        radius: 19
+        radius: 11
     }
 
     component Pill: Glass {
         property Item over
-        property int inset: 14
+        property int inset: 13
         x: content.x + over.x - inset
-        y: 5
+        y: 6
         width: over.width + 2 * inset
-        height: 38
-        radius: 19
+        height: 36
+        radius: 11
         visible: bar.island && over.width > 0
         Behavior on x { Glide {} }
         Behavior on width { Glide {} }
@@ -65,7 +65,7 @@ PanelWindow {
     }
 
     Pill { id: leftPill; over: left }
-    Pill { id: middlePill; over: strip; inset: 10 }
+    Pill { id: middlePill; over: strip; inset: 6 }
     Pill { id: rightPill; over: right }
 
     Preview {
@@ -77,7 +77,7 @@ PanelWindow {
 
     Item {
         id: content
-        x: bar.island ? 26 : 20
+        x: bar.island ? 25 : 20
         y: 7
         width: parent.width - 2 * x
         height: 34

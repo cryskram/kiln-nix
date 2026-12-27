@@ -23,7 +23,7 @@ Item {
                 continue;
             const tall = column.tiles.reduce((sum, t) => sum + t.layout.tile_size[1], 0) > screen.height;
             const shown = tall ? column.tiles.filter(t => t.id === Niri.activeOn(output).active_window_id) : column.tiles;
-            let y = 48 + Theme.gap;
+            let y = Ui.bar + Theme.gap;
             for (const t of shown) {
                 const [w, h] = t.layout.tile_size;
                 found.push({ id: t.id, x, y, w, h });

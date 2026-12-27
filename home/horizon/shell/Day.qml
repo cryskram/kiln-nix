@@ -18,7 +18,7 @@ FocusScope {
 
     Glass {
         id: card
-        anchors { top: parent.top; right: parent.right; topMargin: 52; rightMargin: 10 }
+        anchors { top: parent.top; right: parent.right; topMargin: Ui.bar + 8; rightMargin: 10 }
         width: 430
         height: Math.min(body.height + 22, root.height - 64)
         MouseArea { anchors.fill: parent }

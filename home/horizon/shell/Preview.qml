@@ -16,8 +16,8 @@ Glass {
     width: 296
     height: frame.height + 62
     x: Math.max(10, Math.min(room - width - 10, (last?.x ?? 0) - width / 2))
-    y: 52 - 8 * (1 - opacity)
-    radius: 20
+    y: Ui.bar + 8 - 8 * (1 - opacity)
+    radius: 16
     opacity: peek ? 1 : 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: Motion.normal } }
@@ -30,7 +30,7 @@ Glass {
         y: 8
         width: parent.width - 16
         height: Math.max(90, Math.min(200, width * root.size[1] / root.size[0]))
-        radius: 13
+        radius: 10
         color: Theme.raised
         AppIcon { anchors.centerIn: parent; implicitSize: 52; app: root.last?.win.app_id ?? ""; visible: root.picture === "" }
         Image { anchors.fill: parent; source: root.picture; fillMode: Image.PreserveAspectCrop; verticalAlignment: Image.AlignTop; cache: false }

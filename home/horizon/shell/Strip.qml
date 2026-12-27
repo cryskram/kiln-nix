@@ -37,6 +37,7 @@ Item {
             id: column
             required property var modelData
             readonly property var info: root.columns.find(c => c.tiles[0].id === modelData) ?? null
+            readonly property bool near: info !== null && info.x + info.width > root.strip.view + 1 && info.x < root.strip.view + root.strip.span - 1
             property real born: 0
             Component.onCompleted: born = 1
             Behavior on born { Glide { duration: Motion.slow } }
@@ -67,7 +68,7 @@ Item {
                     topRightRadius: topLeftRadius
                     bottomLeftRadius: index === count - 1 ? 7 : 2
                     bottomRightRadius: bottomLeftRadius
-                    color: win?.is_urgent ? Theme.bad : Qt.alpha(hue, lit ? 1 : hover.hovered ? 0.55 : 0.3)
+                    color: win?.is_urgent ? Theme.bad : Qt.alpha(hue, lit ? 1 : hover.hovered ? 0.7 : column.near ? 0.5 : 0.22)
                     Behavior on color { ColorAnimation { duration: Motion.normal } }
 
                     AppIcon {
@@ -92,22 +93,5 @@ Item {
                 }
             }
         }
-    }
-
-    // What is on screen right now.
-    Rectangle {
-        readonly property real from: Math.max(0, (root.strip?.view ?? 0) * root.k)
-        readonly property real to: Math.min(root.width, ((root.strip?.view ?? 0) + (root.strip?.span ?? 0)) * root.k)
-        visible: (root.strip?.total ?? 0) > (root.strip?.span ?? 0)
-        x: from - 4
-        y: -4
-        width: to - from + 7
-        height: root.land + 7
-        radius: 10
-        color: "transparent"
-        border.width: 1.5
-        border.color: Qt.alpha(Theme.text, 0.9)
-        Behavior on x { Glide { duration: Motion.slow } }
-        Behavior on width { Glide { duration: Motion.slow } }
     }
 }

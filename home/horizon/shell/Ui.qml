@@ -14,6 +14,8 @@ Singleton {
     property var menu: null
     property string query: ""
     property alias saved: store
+    // Where the bar visibly ends, so the gap below it equals the one at the bottom of the screen.
+    readonly property int bar: store.island ? 42 : 38
     readonly property string screen: Niri.output || (Quickshell.screens[0]?.name ?? "")
 
     function open(name, at) {

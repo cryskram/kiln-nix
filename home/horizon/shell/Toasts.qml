@@ -16,7 +16,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "horizon-toast"
     anchors { top: true; right: true }
-    margins { top: 54; right: 0 }
+    margins { top: Ui.bar + 8; right: 0 }
     mask: Region { width: win.width; height: stack.height }
     BackgroundEffect.blurRegion: Region {
         CardRegion { index: 0 }
