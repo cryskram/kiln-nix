@@ -5,6 +5,18 @@ FocusScope {
     id: root
     property list<Item> cards: [card]
     property int current: 0
+    // A mouse that merely rests where the menu opens must not choose for the user.
+    property bool moved: false
+    property var rest: null
+    HoverHandler {
+        onPointChanged: {
+            const at = point.position;
+            if (!root.rest)
+                root.rest = at;
+            else if (Math.abs(at.x - root.rest.x) + Math.abs(at.y - root.rest.y) > 6)
+                root.moved = true;
+        }
+    }
     readonly property var choices: [
         { icon: "lock", text: "Lock", run: ["horizon-lock"] },
         { icon: "bedtime", text: "Sleep", run: ["systemctl", "suspend"] },
@@ -52,7 +64,7 @@ FocusScope {
                     Behavior on color { ColorAnimation { duration: Motion.normal } }
                     Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 28; text: choice.modelData.icon; size: 42; color: choice.lit ? Theme.night : Theme.text }
                     Label { anchors.horizontalCenter: parent.horizontalCenter; y: 88; text: choice.modelData.text; size: 17; weight: 600; color: choice.lit ? Theme.night : Theme.text }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) root.current = choice.index }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor; readonly property bool chosen: hovered && root.moved; onChosenChanged: if (chosen) root.current = choice.index }
                     TapHandler { id: hit; onTapped: root.choose(choice.index) }
                 }
             }

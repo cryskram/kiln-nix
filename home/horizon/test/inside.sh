@@ -84,6 +84,14 @@ horizon bar
 sleep 0.6
 check "remembers the bar style" sh -c '[ "$(jq -r .island "$HOME/.local/state/horizon/state.json")" != "$1" ]' sh "$before"
 
+horizon toggle session
+soon layer horizon-panel
+sleep 0.6
+wtype -k Return
+check "power menu starts on Lock, wherever the mouse is" soon locked true
+password letmein
+soon locked false
+
 horizon-lock
 check "locks" locked true
 password wrong
