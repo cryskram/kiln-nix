@@ -232,7 +232,7 @@ PanelWindow {
                 icon: System.volumeIcon
                 size: 20
                 onTapped: Ui.toggle("day", "sound")
-                onMiddle: System.sink.audio.muted = !System.muted
+                onMiddle: System.toggleMute()
                 onScrolled: step => System.setVolume(System.volume + step * 0.05)
             }
             BarItem {

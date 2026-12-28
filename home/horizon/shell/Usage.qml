@@ -13,7 +13,6 @@ Singleton {
     readonly property var waiting: sessions.filter(s => s.status === "waiting")
     readonly property var working: sessions.filter(s => s.status === "busy")
 
-    // The limit that will bite first, over all plans.
     readonly property var tightest: entries.reduce((all, e) => all.concat(windows(e)), []).sort((a, b) => strain(b) - strain(a))[0] ?? null
 
     function windows(entry) {

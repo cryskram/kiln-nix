@@ -21,7 +21,6 @@ Singleton {
 
     readonly property real minute: now.getHours() * 60 + now.getMinutes()
     readonly property bool day: minute >= sunrise && minute < sunset
-    // 0 when the sun or moon rises, 1 when it sets.
     readonly property real arc: {
         if (day)
             return (minute - sunrise) / (sunset - sunrise);

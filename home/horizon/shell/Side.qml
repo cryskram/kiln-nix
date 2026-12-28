@@ -218,7 +218,7 @@ Glass {
                 tint: Theme.calm
                 value: System.micMuted ? 0 : System.source?.audio?.volume ?? 0
                 onMoved: v => { if (System.source?.audio) { System.source.audio.muted = false; System.source.audio.volume = v; } }
-                onTapped: if (System.source?.audio) System.source.audio.muted = !System.micMuted
+                onTapped: System.toggleMic()
             }
             Note { visible: System.streams.length > 0; topPadding: 8; bottomPadding: 0; text: "Playing now" }
             Repeater {

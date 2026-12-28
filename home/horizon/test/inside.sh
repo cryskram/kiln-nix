@@ -4,6 +4,7 @@ check() {
   shift
   if "$@"; then echo "ok      $what"; else echo "FAILED  $what"; fi >>"$WORK/results"
 }
+ended() { ! kill -0 "$1" 2>/dev/null; }
 is() { [ "$1" = "$2" ]; }
 soon() {
   for _ in $(seq 40); do
@@ -74,10 +75,30 @@ sleep 0.4
 wtype -k Return
 sleep 0.4
 check "scripts can ask with horizon-menu" is "$(cat "$WORK/choice")" beta
+echo one | timeout 8 horizon-menu First >/dev/null &
+first=$!
+sleep 1
+echo two | timeout 8 horizon-menu Second >/dev/null &
+second=$!
+check "a second menu releases the first" soon ended "$first"
+wtype -k Escape
+check "Escape releases a menu" soon ended "$second"
 
 notify-send -a Slack "Hello" "one"
 check "shows a notification" soon layer horizon-toast
 picture notification
+python3 -u -m http.server 0 --bind 127.0.0.1 --directory "$WORK/run" >"$WORK/web.log" 2>&1 &
+web=$!
+soon grep -q "Serving HTTP" "$WORK/web.log"
+port=$(sed -n 's/.* port \([0-9]*\) .*/\1/p' "$WORK/web.log")
+src="src=\"http://127.0.0.1:$port"
+notify-send -a Tracker1 "Pixel" "seen <img $src/pixel-plain.png\"> now"
+notify-send -a Tracker2 "Pixel" "seen <im<img>g $src/pixel-nested.png\"> now"
+notify-send -a Tracker3 "Pixel" "seen < img $src/pixel-space.png\"> now"
+sleep 1.5
+grep -o 'pixel-[a-z]*' "$WORK/web.log" | sort -u | sed 's/^/        fetched /' >>"$WORK/results"
+check "a notification cannot load a picture from the web" sh -c '! grep -q pixel "$1"' sh "$WORK/web.log"
+kill "$web"
 
 before=$(jq -r .island "$HOME/.local/state/horizon/state.json" 2>/dev/null)
 horizon bar

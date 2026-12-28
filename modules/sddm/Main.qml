@@ -1,6 +1,5 @@
 import QtQuick
 
-// SDDM provides sddm, userModel, sessionModel and keyboard.
 Rectangle {
     id: root
     width: 1920

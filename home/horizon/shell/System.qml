@@ -7,7 +7,6 @@ import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
 import Quickshell.Networking
 
-// Sound, brightness, battery, network and music, reduced to what the panels show.
 Singleton {
     id: root
 
@@ -62,6 +61,16 @@ Singleton {
         }
     }
 
+    function toggleMute() {
+        if (sink?.audio)
+            sink.audio.muted = !muted;
+    }
+
+    function toggleMic() {
+        if (source?.audio)
+            source.audio.muted = !micMuted;
+    }
+
     function setBrightness(value) {
         brightness = Math.max(0.01, Math.min(1, value));
         Quickshell.execDetached(["brightnessctl", "-q", "-c", "backlight", "set", Math.round(brightness * 100) + "%"]);
@@ -84,7 +93,6 @@ Singleton {
         repeat: true
         running: ear.enabled
         property var recent: []
-        // Against the last few seconds, so quiet and loud songs both move.
         onTriggered: {
             recent = [ear.peak, ...recent].slice(0, 30);
             const low = Math.min(...recent), range = Math.max(0.06, Math.max(...recent) - low);

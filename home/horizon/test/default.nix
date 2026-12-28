@@ -17,6 +17,7 @@ pkgs.writeShellApplication {
     libnotify
     niri
     procps
+    python3
     quickshell
     weston
     wl-clipboard

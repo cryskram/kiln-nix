@@ -3,7 +3,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Which panel is open, and the few choices that survive a restart.
 Singleton {
     id: root
 
@@ -15,7 +14,6 @@ Singleton {
     property string query: ""
     property alias saved: store
     property var shots: ({})
-    // A picture being tried in the picker, else the living sky's, else the chosen one.
     property string trial: ""
     readonly property string wallpaper: trial || (store.living && Sky.picture) || store.wallpaper
     // Where the bar visibly ends, so the gap below it equals the one at the bottom of the screen.

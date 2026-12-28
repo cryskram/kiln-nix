@@ -2,9 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// niri cannot show a hidden window's contents, so this keeps a small picture of each window from when
-// it last came to rest on screen, or the map was hovered. They live in the runtime folder, which is
-// memory, not disk. grim takes them, because Quickshell's own capture crashes the shell (quickshell#1094).
+// Small pictures of windows for the map. grim takes them: Quickshell's own capture crashes the shell (quickshell#1094).
 Item {
     id: root
     property var screen

@@ -42,7 +42,8 @@ Rectangle {
         Label {
             width: parent.width
             visible: text !== ""
-            text: root.notice?.body ?? ""
+            // Pictures in the text would be fetched from the web, which tells the sender it was seen.
+            text: (root.notice?.body ?? "").replace(/<\s*img\b[^>]*>?/gi, " ")
             textFormat: Text.StyledText
             wrapMode: Text.Wrap
             maximumLineCount: root.popup ? 3 : 5

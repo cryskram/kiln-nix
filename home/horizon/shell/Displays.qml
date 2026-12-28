@@ -25,7 +25,6 @@ Singleton {
         return output.make && output.make !== "Unknown" ? output.make.split(" ")[0] + " " + output.model : output.name;
     }
 
-    // The best refresh rate of each resolution, largest first.
     function modes(output) {
         const best = {};
         for (const m of output.modes) {
@@ -41,7 +40,6 @@ Singleton {
         settle.restart();
     }
 
-    // A new size moves the edges, so the screens are put side by side again.
     function resize(output, ...change) {
         set(output, ...change);
         if (["right", "left", "above"].includes(layout))
@@ -59,7 +57,6 @@ Singleton {
         settle.restart();
     }
 
-    // Runs once the screens that were just turned on report their size.
     function place() {
         const layout = pending;
         pending = "";
