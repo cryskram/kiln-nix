@@ -24,15 +24,15 @@ PanelWindow {
     screen: Quickshell.screens.find(s => s.name === Ui.screen) ?? Quickshell.screens[0]
     visible: progress > 0
     color: "transparent"
-    implicitWidth: 300
-    implicitHeight: 110
+    implicitWidth: 380
+    implicitHeight: 150
     exclusionMode: ExclusionMode.Ignore
     mask: Region {}
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "horizon-osd"
     anchors { bottom: true }
-    margins { bottom: 34 }
-    BackgroundEffect.blurRegion: Region { y: card.y; width: win.progress > 0.4 ? card.width : 0; height: win.progress > 0.4 ? card.height : 0; radius: 32 }
+    margins { bottom: 24 }
+    BackgroundEffect.blurRegion: Region { x: card.x + 1; y: card.y + 1; width: win.progress > 0.4 ? card.width - 2 : 0; height: win.progress > 0.4 ? card.height - 2 : 0; radius: 31 }
 
     Connections {
         target: System
@@ -49,9 +49,10 @@ PanelWindow {
 
     Glass {
         id: card
-        width: parent.width
+        x: 40
+        width: 300
         height: 64
-        y: 46 * (1 - win.progress)
+        y: 30 + 46 * (1 - win.progress)
         opacity: win.progress
         radius: 32
         Icon { x: 22; height: parent.height; text: win.icon; size: 25; color: Theme.sun }

@@ -67,11 +67,11 @@ Scope {
             component CardRegion: Region {
                 property Item card
                 readonly property bool on: card !== null && root.progress > 0.35
-                x: on ? loader.originX + (card.x - loader.originX) * root.zoom : 0
-                y: on ? loader.originY + (card.y - loader.originY) * root.zoom + root.drop : 0
-                width: on ? card.width * root.zoom : 0
-                height: on ? card.height * root.zoom : 0
-                radius: 30
+                x: on ? loader.originX + (card.x - loader.originX) * root.zoom + 1 : 0
+                y: on ? loader.originY + (card.y - loader.originY) * root.zoom + root.drop + 1 : 0
+                width: on ? card.width * root.zoom - 2 : 0
+                height: on ? card.height * root.zoom - 2 : 0
+                radius: 29
             }
 
             function dismiss() {

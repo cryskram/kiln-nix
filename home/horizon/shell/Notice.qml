@@ -67,8 +67,6 @@ Rectangle {
                     height: 32
                     radius: 11
                     color: press.containsMouse ? Theme.hover : Theme.raised
-                    border.width: 1
-                    border.color: Qt.alpha(Theme.text, 0.12)
                     Label { id: name; anchors.centerIn: parent; text: button.modelData.text; size: 14; weight: 600 }
                     MouseArea {
                         id: press

@@ -22,7 +22,6 @@ Glass {
         NumberAnimation { target: list; property: "opacity"; from: 0; to: 1; duration: Motion.normal }
         NumberAnimation { target: slip; property: "x"; from: 24; to: 0; duration: Motion.slow; easing.type: Motion.enter }
     }
-    clip: true
     MouseArea { anchors.fill: parent }
 
     Item {
