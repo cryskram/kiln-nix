@@ -21,6 +21,6 @@ nmcli connection import type wireguard file ~/kiln-nix/secrets/wg0.conf
 vpn-toggle
 ```
 
-`modules/vpn.nix` cannot see these files when building from a Git checkout, so placing one here and rebuilding does nothing. Never `git add -f` one to work around that: the key would end up in Git and in the world-readable Nix store. See `ARCHITECTURE.md` § Known caveats.
+NetworkManager then owns the tunnel, so no rebuild is needed. Never `git add -f` a tunnel file: its private key would end up in Git and in the world-readable Nix store.
 
 OpenVPN is not set up: NetworkManager would need `networkmanager-openvpn` in `networking.networkmanager.plugins` first.

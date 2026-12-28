@@ -1,9 +1,9 @@
-# Personal devenv for a company checkout: copy to dev/company/<project>.nix, never into the company repo.
-# Use with: devenv --file ~/kiln-nix/dev/company/<project>.nix shell
-{ pkgs, ... }:
 {
-  imports = [ ../shared/go.nix ];
-  enterShell = ''
-    echo "personal dev env for project-a"
-  '';
+  imports = [ ../../templates/go/devenv.nix ];
+
+  services.postgres = {
+    enable = true;
+    listen_addresses = "127.0.0.1";
+    initialDatabases = [ { name = "project_a_dev"; } ];
+  };
 }

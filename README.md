@@ -4,7 +4,7 @@ Reproducible NixOS desktop and developer workstation: [niri](https://github.com/
 
 ![NixOS](https://img.shields.io/badge/NixOS-26.05-blue?logo=nixos)
 ![niri](https://img.shields.io/badge/compositor-niri-89b4fa)
-![Shell](https://img.shields.io/badge/shell-Horizon-504945)
+![Shell](https://img.shields.io/badge/shell-Horizon-cba6f7)
 
 The Git repository is the single source of truth: clone it and rebuild on compatible hardware.
 
@@ -16,7 +16,7 @@ The Git repository is the single source of truth: clone it and rebuild on compat
 - **Login:** SDDM with our own theme, the lock screen's twin
 - **Workstation:** devenv + direnv, Docker, language toolchains, pi and OpenCode coding agents
 
-Docs: [`ARCHITECTURE.md`](ARCHITECTURE.md) (how and why) · [`AGENTS.md`](AGENTS.md) (working rules) · [`RICE.md`](RICE.md) (visual spec) · [`DEV_ENVIRONMENT.md`](DEV_ENVIRONMENT.md) · [`docs/decisions/`](docs/decisions/)
+Docs: [`ARCHITECTURE.md`](ARCHITECTURE.md) (how and why) · [`AGENTS.md`](AGENTS.md) (working rules) · [`RICE.md`](RICE.md) (visual spec) · [`dev/`](dev/README.md) (development environments) · [`docs/decisions/`](docs/decisions/)
 
 ## Quick start
 
@@ -39,7 +39,7 @@ home/                Home Manager modules and scripts/
 theme/tokens.nix     colours, fonts, cursor, icons
 pi/                  pi extensions, skills, brain, themes, pinned packages
 pkgs/                packages not in nixpkgs
-dev/                 devenv fragments and project templates
+dev/                 devenv templates for projects
 ```
 
 See [`ARCHITECTURE.md`](ARCHITECTURE.md) for details.
@@ -75,7 +75,7 @@ cp -r ~/kiln-nix/dev/templates/go/. .   # or node, java, python, python-ai, rust
 direnv allow
 ```
 
-Templates are standalone, so a copied project does not depend on this repository. Company projects use a personal env from `dev/company/` without adding Nix files to the company repo (see [`dev/company/README.md`](dev/company/README.md)).
+Templates are standalone, so a copied project does not depend on this repository. Company projects use a personal env from `dev/company/` without adding Nix files to the company repo (see [`dev/README.md`](dev/README.md)).
 
 ## VPN and secrets
 

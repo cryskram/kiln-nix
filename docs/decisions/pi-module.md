@@ -34,7 +34,7 @@ until the next rebuild). Three "proper" alternatives were investigated on
 ## Alternatives Considered
 1. **Stay on `lukasl-dev/pi.nix` (chosen)** — the only option that is
    both declarative and compatible with stable pins today. One block in
-   `modules/core.nix`, all current wiring (`pi/brain/APPEND_SYSTEM.md`,
+   `modules/pi/default.nix`, all current wiring (`pi/brain/APPEND_SYSTEM.md`,
    `pi/brain/AGENTS.md`, `pi/skills/`, `pi/prompts/`, `pi/themes/`,
    `pi/packages.nix` extensions, subagent
    defaults, MCP `mcp.json`, Querion config) keeps working unchanged.
@@ -54,19 +54,17 @@ contains `modules/programs/pi-coding-agent.nix`.
 "github:nix-community/home-manager/<our-pinned-ref>").outPath')/modules/programs/pi-coding-agent.nix`
 succeeds for whatever ref `flake.nix` pins.
 
-**Version status (checked 2026-10-06):** no released Home Manager
-version carries the module yet. `release-26.05` predates it (module
-first landed on `master` ~June 2026, after the 26.05 branch-off) and
-`release-26.11` does not exist as a branch yet. Expect it first in
-`release-26.11` (~Nov 2026); until then this decision stands.
+**Version status (2026-12-28):** the `release-26.11` branch now exists, so check
+the trigger as part of the upgrade to NixOS 26.11. This repo still pins
+`release-26.05`, which does not have the module.
 
 ## Migration sketch (when triggered)
 - `flake.nix`: drop `pi` input (or retarget it at upstream for the
   binary), remove `pi.nixosModules.default` from `modules`,
   remove `extra-substituters`/`extra-trusted-public-keys` entries for
-  `pi.cachix.org` (both `nixConfig` and `modules/core.nix`
+  `pi.cachix.org` (both `nixConfig` and `modules/pi/default.nix`
   `nix.settings`), drop `pi` from `specialArgs` unless still needed.
-- `modules/core.nix`: replace the `programs.pi.coding-agent = { … }`
+- `modules/pi/default.nix`: replace the `programs.pi.coding-agent = { … }`
   block (NixOS level, provided by pi.nix) with
   `home-manager.users.vageesh.programs.pi-coding-agent = { … }`:
 

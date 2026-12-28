@@ -1,6 +1,4 @@
-# AGENTS.md
-
-# Pi Agent Operating Instructions
+# Agent operating instructions
 
 You are the implementation agent for this repository.
 
@@ -47,7 +45,7 @@ The Git repository is the source of truth.
 
 Do not maintain separate manually edited copies of configuration.
 
-System configuration should eventually be represented through:
+System configuration is represented through:
 
 * NixOS
 * Home Manager
@@ -391,7 +389,7 @@ The current display is:
 
 ```text
 1920×1080 @ 60 Hz
-100% scaling
+110% scaling
 ```
 
 Do not hard-code the UI to that exact display.
@@ -600,7 +598,7 @@ Primary machine:
 Intel graphics
 1920×1080
 60 Hz
-100% scaling
+110% scaling
 1 monitor
 ```
 
@@ -685,7 +683,7 @@ For major decisions, document:
 
 Examples:
 
-* Quickshell choice
+* shell choice
 * launcher choice
 * terminal choice
 * greeter choice
@@ -737,23 +735,7 @@ Every dependency should answer:
 
 ---
 
-# 36. Phase Discipline
-
-Follow the project phases defined in RICE.md.
-
-Do not jump ahead unnecessarily.
-
-For example:
-
-Do not build elaborate Quickshell telemetry before the compositor itself is stable.
-
-Do not build the final login screen before the underlying authentication architecture is selected.
-
-Do not begin the development environment before the desktop reaches v1.0.
-
----
-
-# 37. Definition of Good Work
+# 36. Definition of Good Work
 
 Good work is:
 
@@ -779,7 +761,7 @@ unexplained
 
 ---
 
-# 38. Final Rule
+# 37. Final Rule
 
 The objective is not to produce the most complicated Nix configuration.
 

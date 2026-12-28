@@ -22,7 +22,7 @@ home/                     Home Manager modules (imported by home/default.nix)
 theme/                    tokens.nix (selects the active palette), palettes/ (catppuccin mocha/macchiato, everforest, gruvbox), wallpapers.nix (pinned collections)
 pi/                       pi assets: extensions (TS), skills, brain, themes, pinned packages
 pkgs/                     packages missing from nixpkgs
-dev/                      devenv fragments and project templates
+dev/                      devenv templates, and personal environments for company projects
 ```
 
 `flake.nix` passes two special arguments to every module: `inputs` (all flake inputs) and `user` (the account name). Paths under the user's home are derived from `config.users.users.${user}.home`, never hard-coded.
@@ -30,7 +30,7 @@ dev/                      devenv fragments and project templates
 ## Nix
 
 - **Unstable packages** come from one overlay in `modules/nix.nix`. It uses `import nixpkgs-unstable { config = prev.config; }` rather than `legacyPackages`, because `legacyPackages` carries nixpkgs' default config and refuses unfree packages such as `claude-code`.
-- **`nix flake check`** builds the niri config, which runs `niri validate`. It also runs `pi/extensions/tests/`: the Google extension against a stubbed network, and `guard.nix` through pi-guard's own matcher. Those tests import pi's `pi-ai-extension-view.js` as `pi-ai`, because pi's extension loader makes the same substitution.
+- **`nix flake check`** builds the niri config, which runs `niri validate`. It also runs `pi/extensions/tests/`: the Google extension against a stubbed network, the `auto` router's reading of a conversation, and `guard.nix` through pi-guard's own matcher. Those tests import pi's `pi-ai-extension-view.js` as `pi-ai`, because pi's extension loader makes the same substitution.
 - **Formatting** is `nix fmt` (treefmt with nixfmt, Biome and shfmt).
 - **Rebuilds and GC** go through `nh` (`nh os switch`, flake path preset). Its weekly `nh clean` replaces `nix.gc`: it also removes stale `result`/direnv GC roots and always keeps the last 5 generations, so a quiet week never deletes every rollback.
 - **Ad-hoc tools** come from `nix-index-database` (prebuilt weekly index, no local `nix-index` run): `, <cmd>` runs a command from whichever package provides it, and fish's command-not-found names that package. Nothing is installed, unlike `nix profile`.
@@ -39,7 +39,7 @@ dev/                      devenv fragments and project templates
 
 `theme/palettes/*.nix` are the only places colours are defined, and `theme/tokens.nix` picks the active one. Each palette exports the same shape: `accents` (red…purple, exposed as `tokens.palette`), `colors` (roles such as `background`, `accent-primary`, `error`, plus the 16-slot ANSI list), and `apps` (GTK theme, icon colourway, cursor, Neovim colorscheme, pi theme, wallpaper set). Everything themed derives from it: niri's borders, Horizon, Ghostty, fish, starship, the Claude Code status line, Spotify (spicetify), Sioyek, GTK/icons/cursor, Neovim, pi, and SDDM. bat and delta use the `base16` theme, so they follow the terminal palette instead of naming a theme.
 
-Apps whose theme is a user choice (Zed, VS Code, browsers) only get the theme made available, never selected btop is the middle case: it rewrites `btop.conf` from its own menu, so the repo owns only `btop/themes/kiln.theme` (generated from the palette) and seeds `btop.conf` once with `color_theme = "kiln"`. Picking another theme in btop sticks; staying on `kiln` follows palette switches. zathura and fzf have no theme picker, so their colours are owned outright.
+Apps whose theme is a user choice (Zed, VS Code, browsers) only get the theme made available, never selected. btop is the middle case: it rewrites `btop.conf` from its own menu, so the repo owns only `btop/themes/kiln.theme` (generated from the palette) and seeds `btop.conf` once with `color_theme = "kiln"`. Picking another theme in btop sticks; staying on `kiln` follows palette switches. zathura and fzf have no theme picker, so their colours are owned outright.
 
 Blur is decorative: niri blurs translucent windows and Horizon's panels, and Ghostty's `background-opacity` lets it show through.
 
@@ -83,6 +83,7 @@ pi-guard matches tool names exactly and takes the **last** matching rule; settin
 - Reads are deliberately unrestricted; writes and edits are blocked for keys, `.env` files and `secrets/`.
 - `ast_grep_replace` writes through an array parameter that path rules cannot see.
 - Slack posting is allowed without a prompt; deleting a Slack message asks.
+- Permanent Google deletes are confirmed inside the extension and refused in headless runs. Do not move this into a guard `matchers` entry: setting `matchers` replaces pi-guard's defaults, which turns every bash rule off.
 
 ### MCP (`modules/pi/mcp.nix`)
 
@@ -94,12 +95,13 @@ pi-mcp-adapter replaces pi's built-in MCP (`-builtin:mcp`) and reads `~/.pi/agen
 
 ## Scripts
 
-`home/scripts/*.sh` become commands via `writeShellApplication`. `vpn-toggle` deliberately leaves `systemctl` to the system `PATH`: the passwordless sudo rules in `modules/vpn.nix` match `/run/current-system/sw/bin/systemctl` exactly.
+`home/scripts/*.sh` become commands via `writeShellApplication`. `vpn-toggle` and `vpn-status` switch tunnels that were imported into NetworkManager; the repo holds no tunnel configuration.
 
 - `get-sts` keeps the source profile (long-term IAM key) and the target profile (session credentials) separate; writing session credentials into the source profile destroys its key.
 - `figma-session-import` copies Chrome's Figma cookies into figma-linux, whose own browser login stores an incomplete set. See [`docs/figma.md`](docs/figma.md).
 
 ## Known caveats
 
-- `modules/vpn.nix` checks for tunnel configs in `secrets/` with `builtins.pathExists`. Flakes only see Git-tracked files, and `secrets/` is gitignored, so those units are never generated from a Git checkout. NetworkManager imports (which `vpn-toggle` prefers) are unaffected. A working declarative route needs a secret manager such as sops-nix or agenix, which would also keep the config out of the world-readable store.
+- The boot menu's editor is off, so the kernel command line cannot be used to skip the login. To recover, pick an older generation.
+- `~/.ssh/config` is copied into place instead of linked: Orca's sandbox maps only one user, so store files appear to belong to `nobody` and ssh refuses them.
 - The gh credential helper is configured as `!gh auth git-credential` (resolved from `PATH`) rather than through Home Manager's option, which pins a store path that breaks once that gh is garbage-collected.

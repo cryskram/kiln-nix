@@ -1,7 +1,7 @@
 # Tailscale
 
 Mesh VPN (WireGuard under the hood), installed through `modules/tailscale.nix`.
-Distinct from the wg0 / Proton tunnels in `modules/vpn.nix`: there is no tunnel
+Distinct from the wg0 and Proton tunnels, which NetworkManager owns: there is no tunnel
 file to place, login is interactive, and the node key lives outside the repo in
 `/var/lib/tailscale/tailscaled.state` (delete it and you log in again).
 

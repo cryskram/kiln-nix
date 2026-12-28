@@ -30,10 +30,9 @@ never clobbered.
 The Studio wrapper pins `ANDROID_HOME`/`ANDROID_SDK_ROOT` itself, so it does not
 depend on a session that predates the last switch.
 
-## Studio runs on Wayland, not XWayland
+## Studio runs on Wayland
 
-This desktop has **no XWayland**, so Studio's AWT X11 backend died with
-`java.awt.HeadlessException: No X11 DISPLAY variable was set`. The bundled JBR
+Studio's default AWT backend needs X11 and fails without a `DISPLAY`. The bundled JBR
 ships `libawt_wlawt.so`, so `modules/android.nix` wraps the package with
 `STUDIO_VM_OPTIONS` pointing at a vmoptions file containing
 `-Dawt.toolkit.name=WLToolkit`. Verified with `DISPLAY` unset: the wizard opens

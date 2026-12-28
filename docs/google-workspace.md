@@ -118,9 +118,7 @@ refreshed automatically 60 s before expiry, and one refresh per account runs at 
   sharing. Flip those two rules to `"ask"` in `modules/pi/guard.nix` to confirm each call — note
   that `"ask"` blocks headless runs (subagents, `pi -p`).
 
-Verified: account store, PKCE/loopback sign-in, scope handling, account switching, tool
-registration and request shaping against stubbed Google endpoints (`tsc --noEmit` clean,
-plus a harness that drives the real sign-in flow). Verified live, read-only: token refresh,
-identity scopes, Drive listing and Sheets metadata for a connected Workspace account
-(`/tmp/gws-check/live-check.mjs`). Not yet exercised live: every writing tool — the first
-real write is the first test of it.
+Permanent deletes (`google_drive_write` with `delete`, and `google_api` with `DELETE`, Gmail `batchDelete` or a calendar `clear`)
+ask first and are refused in headless runs. Trashing does not ask.
+
+Tests run against a stubbed network; real uploads and conversions have not been tried.

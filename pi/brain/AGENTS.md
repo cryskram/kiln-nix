@@ -21,7 +21,7 @@ Applies to Pi sessions across working directories, including delegated Pi agents
 
 ## Shared Pi memory and delegation
 
-- Use the configured `learnings` skill as the shared memory protocol. Read its `SKILL.md` and `LEARNINGS.md` before preference-sensitive work; append a concise, dated entry when Vageesh states a durable preference, corrects an assumption, or a reusable non-obvious lesson is discovered.
+- Use the configured `learnings` skill as the shared memory protocol. Read its `SKILL.md` and the journal before preference-sensitive work; append a concise, dated entry when Vageesh states a durable preference, corrects an assumption, or a reusable non-obvious lesson is discovered.
 - Keep durable memory in the canonical journal, not in ad-hoc files, agent summaries, or copied prompt text. Do not record secrets or unsupported personal inferences.
 - Delegated agents do not have the parent's conversation by default. Give each child the goal, scope, constraints, relevant paths, and expected output. Ask it to inspect the same canonical project and memory files; have the coordinating agent integrate findings and own any shared-journal edit.
 - If a child cannot access an applicable instruction or shared file, report that limitation and proceed conservatively rather than inventing its contents.

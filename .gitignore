@@ -1,4 +1,4 @@
-# Secrets — NEVER commit (DEV_ENVIRONMENT §15, RICE §31)
+# Secrets — NEVER commit
 .env
 .env.*
 !.env.example
@@ -41,21 +41,10 @@ pi/skills/*
 !pi/skills/learnings/**
 !pi/skills/vageesh/
 !pi/skills/vageesh/**
-# pi brain, context, themes, and extensions are safe to commit
-!pi/brain/
-!pi/brain/**
-!pi/context.md
-!pi/themes/
-!pi/themes/*.json
-# pi/prompts intentionally empty — skills preferred over prompt templates
-# keep the directory for future intentional templates; .gitkeep is tracked
-!pi/prompts/
-!pi/prompts/.gitkeep
 
 # Nix build outputs
 result
 result-*
-.direnv/
 
 # Editors
 .vscode/
@@ -71,9 +60,6 @@ Thumbs.db
 # Temporary
 tmp/
 temp/
-
-# Dummy MCP — local deps, never committed (rebuilt via `npm install --registry https://registry.npmjs.org` in pi/mcp-servers/dummy)
-pi/mcp-servers/dummy/node_modules/
 
 # Logs
 *.log

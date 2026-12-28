@@ -5,14 +5,14 @@ description: Durable journal for Vageesh's preferences, project decisions, and r
 
 # Learnings — Journal Skill
 
-One journal, many sessions. This skill owns the journal at `~/claude-vag-vault/resources/learnings.md` (called `LEARNINGS.md` below). You read it to recall, you append to it to remember. It is the single source of truth for "how Vageesh wants things done" + "what this repo has already learned."
+One journal, many sessions. This skill owns the journal at `~/claude-vag-vault/resources/learnings.md`. You read it to recall, you append to it to remember. It is the single source of truth for "how Vageesh wants things done" + "what this repo has already learned."
 
 ## When to use
 
-- **Session start** (mandatory): Read `LEARNINGS.md` before planning, answering, or touching code. If the task touches preferences, tooling, Nix, Niri/DMS, or any prior decision, restore that context first.
+- **Session start** (mandatory): Read the journal before planning, answering, or touching code. If the task touches preferences, tooling, Nix, niri/Horizon, or any prior decision, restore that context first.
 - **Before any preference-sensitive action**: Naming, structure, formatting, commit style, Nix patterns, shell (fish), theme — check learnings before assuming.
 - **When the user corrects you, states a preference, or says "remember this"**: Append immediately.
-- **After you discover something reusable**: A pitfall, a non-obvious command, a module pattern that works (or doesn't), a quirk of Niri/DMS/pi.nix — distill it and append.
+- **After you discover something reusable**: A pitfall, a non-obvious command, a module pattern that works (or doesn't), a quirk of niri/Horizon/pi.nix — distill it and append.
 - **End of session / before handoff**: If anything new was learned, append before closing.
 
 Do not treat this as optional. The global Pi brain (`pi/brain/APPEND_SYSTEM.md` and `pi/brain/AGENTS.md`) requires it. If unsure whether something is worth remembering, remember it — 2-4 lines is cheap, re-learning is expensive.
@@ -33,24 +33,24 @@ Do not treat this as optional. The global Pi brain (`pi/brain/APPEND_SYSTEM.md` 
 Source: session summary / user correction / observed failure — one line.
 ```
 
-Categories: `preference` · `workflow` · `nix` · `niri/dms` · `pi` · `tooling` · `decision` · `gotcha`
+Categories: `preference` · `workflow` · `nix` · `niri` · `pi` · `tooling` · `decision` · `gotcha`
 
 Tags: short scopes like `nix/flake`, `pi/skill`, `git/commit`, `shell/fish`, `dev/devenv`.
 
 ### Size guidance
 
 - Entry: 2-6 lines (not counting header/source). No stack traces, no full code dumps — link the file:line or commit instead.
-- Section: no max overall file size, but compact — if `LEARNINGS.md` grows past ~300 lines, propose a compaction (archive old year into `LEARNINGS.YYYY.md` and keep active preferences at top).
+- Section: no max overall file size, but compact — if the journal grows past ~300 lines, propose a compaction (archive old year into `learnings.YYYY.md` and keep active preferences at top).
 
 ## Read protocol
 
 1. `read` this `SKILL.md` (you are here).
-2. `read` `LEARNINGS.md` in full (it is small by design).
+2. `read` the journal in full (it is small by design).
 3. Keep preferences in working memory for the rest of the session. Cite them when you act on them ("per learnings 2026-10-07 — fish abbrs").
 
 ## Write protocol
 
-1. Ensure `LEARNINGS.md` still reads coherently — check last entry's date/title to avoid duplicates.
+1. Ensure the journal still reads coherently — check last entry's date/title to avoid duplicates.
 2. A coordinating/main agent uses `edit` to append ONE entry at the top (just under the header), preserving reverse chronological order. A delegated child reports a concise candidate to its parent instead of editing the shared journal directly, unless explicitly assigned ownership.
 3. Keep edits atomic and precise — one `edit` with `oldText` = header block → new entry inserted. Do not reformat the whole file.
 4. If the learning corrects a prior entry, add a new entry that says `Supersedes: YYYY-MM-DD — Title` and keep both. Single source of truth means history is visible.
@@ -82,4 +82,4 @@ Source: learned from README + failed switch.
 - The repo is the source of truth. All learnings persist as files in `pi/skills/learnings/` and are committed via `nixos-rebuild dry-build` validated changes — never imperative `~/.pi` edits.
 - Keep office skills (`Projects/TAP/...` via `extraArgs` in `modules/pi/default.nix`) authoritative for domain work; learnings complement, not override, them.
 - Never commit secrets. If a learning touches a secret boundary, describe the pattern, not the value.
-- This file (`SKILL.md`) is instructions — do not put journal entries here. Journal lives in `LEARNINGS.md`.
+- This file (`SKILL.md`) is instructions — do not put journal entries here. Journal lives in the journal.

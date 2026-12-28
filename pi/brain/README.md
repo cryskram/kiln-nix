@@ -11,17 +11,17 @@ This is the source map for Vageesh's declarative Pi guidance. It is intentionall
 | `pi/brain/APPEND_SYSTEM.md` | Short, always-on Pi instructions and memory bootstrap | Passed via `programs.pi.coding-agent.rules` as `--append-system-prompt` |
 | Repository-root `AGENTS.md` | kiln-nix-specific operating manual | Pi discovers it when working in this repository |
 | `pi/context.md` | Compact runnable context for kiln-nix | Read for work in this repo; linked from root `context.md` |
-| `pi/skills/learnings/` | Shared durable preferences, decisions, and gotchas | `SKILL.md` defines the read/write protocol; `LEARNINGS.md` is the journal |
+| `pi/skills/learnings/` | Shared durable preferences, decisions, and gotchas | `SKILL.md` defines the read/write protocol; the journal is in the vault |
 | `pi/skills/vageesh/` | Future personal decision-style skill | Scaffold only; use only when explicitly relevant, and do not invent missing profile data |
 
-Pi's built-in `SYSTEM.md` **replaces** its default system prompt, so this setup deliberately does not use it. Built-in Pi subagents are explicitly configured in `modules/pi/default.nix` to inherit project context, global context, and skills; they otherwise omit some of this shared brain by default. `APPEND_SYSTEM.md` is not a second journal: stable instructions belong in the guidance files, and dated observations belong in `LEARNINGS.md`.
+Pi's built-in `SYSTEM.md` **replaces** its default system prompt, so this setup deliberately does not use it. Built-in Pi subagents are explicitly configured in `modules/pi/default.nix` to inherit project context, global context, and skills; they otherwise omit some of this shared brain by default. `APPEND_SYSTEM.md` is not a second journal: stable instructions belong in the guidance files, and dated observations belong in the journal.
 
 ## Authority and change rules
 
 1. System/developer safety constraints and the current user's instructions remain controlling.
 2. Global `AGENTS.md` defines the cross-project default; a repository's own `AGENTS.md` adds local architecture and procedures. Follow all applicable instructions and surface genuine conflicts instead of silently choosing.
 3. Skills add task-specific procedures. Office/domain skills remain authoritative for their domains.
-4. `LEARNINGS.md` is evidence of preferences and past decisions, not a command to ignore a new request. Preserve its history and distinguish confirmed facts from tentative inferences.
+4. The journal is evidence of preferences and past decisions, not a command to ignore a new request. Preserve its history and distinguish confirmed facts from tentative inferences.
 
 At the start of Pi work, use the `learnings` skill to read its instructions and the full journal. For kiln-nix work, also read repository-root `AGENTS.md` and `pi/context.md`; for other repositories, inspect their applicable instructions before editing. Delegated agents should receive enough task context to follow the same files; do not create agent-specific shadow journals.
 

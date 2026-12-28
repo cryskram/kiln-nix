@@ -1,7 +1,6 @@
 # Theme: Catppuccin Mocha
 
-Date: 2026-11-18. Supersedes Everforest Dark (`theme-everforest.md`) as the
-global visual system (RICE §4, AGENTS §18).
+Date: 2026-11-18. Earlier themes: [`history.md`](history.md).
 
 ## Why
 
@@ -12,7 +11,7 @@ Catppuccin was the theme before Gruvbox and is the one that felt best. Mocha
 ## Chosen solution
 
 `theme/palettes/catppuccin.nix` takes `{ flavour }` (`mocha` or `macchiato`)
-and fills the same shape as the other palettes (see `theme-everforest.md`):
+and fills the same shape as the other palettes:
 
 - Accent mauve, secondary blue, cursor rosewater, selection surface2.
 - ANSI follows Catppuccin's official terminal ports (surface1/surface2 for

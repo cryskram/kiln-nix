@@ -18,7 +18,7 @@ It also has no MCP prompts as slash commands, no elicitation/sampling, no
 Tasks, no interactive MCP UI, and its tool search is word-based only.
 
 ## Decision
-`pi-mcp-adapter` (5.4.0, pinned in `pi/packages.nix`, wired in
+`pi-mcp-adapter` (pinned in `pi/packages.nix`, wired in
 `modules/pi/default.nix`) owns MCP. The built-in is disabled declaratively with
 `settings.extensions = [ "-builtin:mcp" ]`.
 
@@ -31,11 +31,9 @@ Tasks, no interactive MCP UI, and its tool search is word-based only.
   `~/.pi/agent`.
 
 ## Tradeoffs
-- pi-guard sees MCP as the single `mcp` tool, not one name per MCP tool.
-  Per-tool caution now belongs to the adapter's own `approveTools` /
-  `directTools`; the `mcp__veridb__*` allowlist entries are gone. This is a
-  deliberate one-time cost: the guard policy is now server-agnostic, so adding
-  MCP servers never touches it again.
+- The model sees one `mcp` tool, but the adapter runs each call under its own
+  name (`bruno_delete_request`), so pi-guard's per-tool rules apply. Every tool
+  of a new server needs a rule in `modules/pi/guard.nix`; unlisted ones ask.
 - **Subagents cannot use MCP from the foreground.** pi-subagents foreground
   children are sessions inside the parent process and never load the parent's
   ambient extensions, so the adapter (and `mcp`) is simply absent. A child that

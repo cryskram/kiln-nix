@@ -144,8 +144,8 @@ to the commented `SLACK_MCP_ADD_MESSAGE_TOOL` example): channel-restricted posti
 
 - They **expire**: logging out of the browser, changing your password, or a forced
   re-auth rotates the cookie. Symptom is `invalid_auth` at startup — recopy both.
-- They are your account's full authority. There is no scope limiting, which is why
-  the `ask` gate on posting exists.
+- They are your account's full authority. There is no scope limiting, so set
+  `slack_conversations_add_message` to `ask` in `modules/pi/guard.nix` if you want to confirm each post.
 - Enterprise workspaces sometimes reject the default TLS/User-Agent fingerprint;
   set `SLACK_MCP_USER_AGENT` to your browser's own string plus
   `SLACK_MCP_CUSTOM_TLS = "true"`.
