@@ -158,6 +158,8 @@ let
         cliphist
         curl
         findutils
+        gnused
+        jq
         grim
         libnotify
         slurp

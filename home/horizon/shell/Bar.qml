@@ -202,12 +202,19 @@ PanelWindow {
                 onScrolled: step => step < 0 ? System.player.next() : System.player.previous()
             }
             BarItem {
-                visible: Usage.highest >= 0
-                icon: "auto_awesome"
-                size: 17
-                tint: Usage.highest > 85 ? Theme.bad : Theme.accent
-                text: Usage.highest + "%"
+                visible: Usage.waiting.length > 0
+                icon: "front_hand"
+                tint: Theme.sun
+                text: Usage.waiting.length > 1 ? String(Usage.waiting.length) : ""
+                onTapped: Usage.waiting.length === 1 ? Usage.visit(Usage.waiting[0]) : Ui.toggle("day", "usage")
+            }
+            BarItem {
+                visible: Usage.tightest !== null
+                ring: (Usage.tightest?.percent ?? 0) / 100
+                tint: Usage.tightest ? Usage.tint(Usage.tightest) : Theme.accent
+                text: !Usage.tightest ? "" : Usage.tightest.percent >= 100 ? Usage.span(Usage.left(Usage.tightest)) : Math.round(Usage.tightest.percent) + "%"
                 onTapped: Ui.toggle("day", "usage")
+                onMiddle: Usage.refresh()
             }
             BarItem {
                 visible: Notices.all.length > 0 || Ui.saved.quiet

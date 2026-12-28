@@ -68,7 +68,11 @@ Singleton {
             action.invoke();
         else if (window)
             Niri.focusWindow(window.id);
-        dismiss(notice);
+        // An action closes its notification itself, unless the app wants it to stay.
+        if (!action || notice?.resident)
+            dismiss(notice);
+        else
+            hide(notice);
         Ui.close();
     }
 

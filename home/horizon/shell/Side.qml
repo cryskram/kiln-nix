@@ -7,7 +7,7 @@ import Quickshell.Networking
 // The card beside the day panel: notifications, or the details of a toggle.
 Glass {
     id: root
-    readonly property var titles: ({ notifications: "Notifications", wifi: "Wi-Fi", bluetooth: "Bluetooth", sound: "Sound", vpn: "VPN", usage: "AI usage", weather: "Weather", system: "System", timer: "Timer", screens: "Screens" })
+    readonly property var titles: ({ notifications: "Notifications", wifi: "Wi-Fi", bluetooth: "Bluetooth", sound: "Sound", vpn: "VPN", usage: "AI", weather: "Weather", system: "System", timer: "Timer", screens: "Screens" })
     readonly property string page: Ui.page in titles ? Ui.page : "notifications"
     property var opened: []
     property bool settled: false
@@ -384,42 +384,5 @@ Glass {
         }
     }
 
-    Component {
-        id: usage
-        Column {
-            spacing: 12
-            Note { visible: Usage.entries.length === 0; text: "No usage yet. Sign in to Claude or OpenCode in a terminal first." }
-            Repeater {
-                model: Usage.entries
-                Column {
-                    id: plan
-                    required property var modelData
-                    width: parent.width
-                    leftPadding: 12
-                    spacing: 8
-                    Label { text: plan.modelData.plan || plan.modelData.display_name || plan.modelData.id; size: 17; weight: 700 }
-                    Label { visible: !!plan.modelData.error; width: plan.width - 24; wrapMode: Text.Wrap; text: plan.modelData.error ?? ""; size: 13; color: Theme.bad }
-                    Repeater {
-                        model: (plan.modelData.sections ?? []).filter(s => s.type === "metric" && s.percent !== undefined)
-                        Item {
-                            id: meter
-                            required property var modelData
-                            width: plan.width - 24
-                            height: 32
-                            Label { text: meter.modelData.label; size: 14; color: Theme.soft }
-                            Label { anchors.right: parent.right; text: Math.round(meter.modelData.percent) + "%"; size: 14 }
-                            Rectangle {
-                                y: 22
-                                width: parent.width
-                                height: 6
-                                radius: 3
-                                color: Theme.raised
-                                Rectangle { height: 6; radius: 3; width: parent.width * Math.min(1, meter.modelData.percent / 100); color: meter.modelData.percent > 85 ? Theme.bad : Theme.accent }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    Component { id: usage; Ai {} }
 }
