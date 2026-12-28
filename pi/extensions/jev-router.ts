@@ -4,7 +4,6 @@ import type { ExtensionAPI, ExtensionContext, ModelRoute, ModelRouteRequest } fr
 import { convertToLlm, serializeConversation } from "@earendil-works/pi-coding-agent";
 
 const PROVIDER = "opencode-go" as const;
-
 const STATUS_KEY = "jev-route";
 
 let turnSessionLevel: string | undefined;
@@ -21,7 +20,6 @@ const SHORT: Record<string, string> = {
 	[GLM_FLASH]: "glm-5.3-flash",
 };
 
-// Retired or replaced targets; sessions still pinned to one move to muse.
 const LEGACY = new Set(["mimo-v2.6-flash", "muse-spark-1.3-contributor"]);
 
 type TargetId = typeof MUSE | typeof MIMO_PRO | typeof DEEPSEEK | typeof GLM_FLASH;
@@ -96,8 +94,9 @@ export interface RouteSignals {
 
 export function readSignals(messages: readonly Message[], prompt: string): RouteSignals {
 	const lastUser = messages.findLastIndex((m) => m.role === "user");
-	const tail = lastUser >= 0 ? messages.slice(lastUser + 1) : [];
-	const toolResults = tail.filter((m) => m.role === "toolResult");
+	// A new user message ends the list, so the work to judge is in the turn before it.
+	const turnStart = messages.slice(0, Math.max(lastUser, 0)).findLastIndex((m) => m.role === "user");
+	const toolResults = messages.slice(turnStart + 1).filter((m) => m.role === "toolResult");
 
 	const lastUserMessage = messages[lastUser];
 	const vision =
@@ -110,7 +109,7 @@ export function readSignals(messages: readonly Message[], prompt: string): Route
 		codeFences: (prompt.match(/```/g) ?? []).length >> 1,
 		paths: new Set(prompt.match(/[~.]?\/?(?:[\w.-]+\/)+[\w.-]+/g) ?? []).size,
 		toolErrors: toolResults.filter((m) => m.isError).length,
-		edits: tail.some((m) => m.role === "toolResult" && !m.isError && (m.toolName === "edit" || m.toolName === "write")),
+		edits: toolResults.some((m) => !m.isError && (m.toolName === "edit" || m.toolName === "write")),
 	};
 }
 
@@ -127,15 +126,11 @@ export function pickTarget(taskKind: string, probs: Record<string, number>, sign
 	const taskRaw = taskKind.toLowerCase();
 	const task = (probs[taskRaw] ?? 1) >= 0.4 ? taskRaw : "coding";
 
-	// deepseek leaks tool calls as text, so it only gets turns where no tool work is expected.
 	const textWork = (task === "chat" || task === "generation") && signals.toolErrors === 0 && !signals.edits;
 
 	if (signals.vision) return GLM_FLASH;
-
 	if (textWork) return DEEPSEEK;
-
 	if (task === "reasoning") return GLM_FLASH;
-
 	return MUSE;
 }
 
@@ -201,6 +196,12 @@ export function reconcile(previous: TargetId, next: TargetId, signals: RouteSign
 	return previous;
 }
 
+function likeliest(probabilities: Partial<Record<string, number>>, fallback: string): [string, number] {
+	let best: [string, number] = [fallback, -1];
+	for (const [name, p = 0] of Object.entries(probabilities)) if (p > best[1]) best = [name, p];
+	return best;
+}
+
 async function classifyText(
 	prompt: string,
 	ctx: ExtensionContext,
@@ -247,22 +248,8 @@ async function classifyText(
 	const tAns = result.answers.task_kind;
 	if (cAns?.type !== "choice" || tAns?.type !== "choice") return null;
 
-	let complexity = "standard";
-	let maxP = -1;
-	for (const [k, v] of Object.entries(cAns.probabilities)) {
-		if ((v ?? 0) > maxP) {
-			maxP = v ?? 0;
-			complexity = k;
-		}
-	}
-	let taskKind = "coding";
-	maxP = -1;
-	for (const [k, v] of Object.entries(tAns.probabilities)) {
-		if ((v ?? 0) > maxP) {
-			maxP = v ?? 0;
-			taskKind = k;
-		}
-	}
+	const [complexity] = likeliest(cAns.probabilities, "standard");
+	const [taskKind] = likeliest(tAns.probabilities, "coding");
 
 	const probs: Record<string, number> = {
 		...(cAns.probabilities as Record<string, number>),
@@ -415,22 +402,8 @@ async function classifyTriage(
 	const aAns = result.answers.action;
 	if (sAns?.type !== "choice" || aAns?.type !== "choice") return null;
 
-	let scope = "focused";
-	let maxP = -1;
-	for (const [k, v] of Object.entries(sAns.probabilities)) {
-		if ((v ?? 0) > maxP) {
-			maxP = v ?? 0;
-			scope = k;
-		}
-	}
-	let action = "answer";
-	let actionP = -1;
-	for (const [k, v] of Object.entries(aAns.probabilities)) {
-		if ((v ?? 0) > actionP) {
-			actionP = v ?? 0;
-			action = k;
-		}
-	}
+	const [scope] = likeliest(sAns.probabilities, "focused");
+	const [action, actionP] = likeliest(aAns.probabilities, "answer");
 
 	return { scope, action, actionP };
 }

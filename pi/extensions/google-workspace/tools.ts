@@ -2,7 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { Type } from "@earendil-works/pi-ai";
-import { defineTool } from "@earendil-works/pi-coding-agent";
+import { defineTool, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import {
 	accessToken,
 	clampText,
@@ -96,6 +96,11 @@ const NOTEBOOK_MIMES = new Set(["application/vnd.google.colaboratory", "applicat
 
 function text(value: string, details: Record<string, unknown>) {
 	return { content: [{ type: "text" as const, text: value }], details };
+}
+
+async function confirmDelete(ctx: ExtensionContext, what: string): Promise<void> {
+	if (!ctx.hasUI) throw new Error("A permanent delete needs someone to confirm it. In Drive, use trash instead.");
+	if (!(await ctx.ui.confirm("Delete permanently?", what))) throw new Error("The user declined the delete.");
 }
 
 function localPath(path: string): string {
@@ -683,7 +688,7 @@ const driveWrite = defineTool({
 	label: "Modify Drive",
 	description:
 		"Create and modify Drive items: create_folder, rename, move, copy, share, upload, update_content, trash, untrash, delete. " +
-		"delete is permanent; trash is recoverable. share defaults to not emailing the grantee. " +
+		"delete is permanent and asks the user first; trash is recoverable. share defaults to not emailing the grantee. " +
 		"update_content replaces an existing file's bytes (an .ipynb notebook, a CSV, an image) without changing its id, link or sharing.",
 	parameters: Type.Object({
 		action: Type.Union(
@@ -741,7 +746,7 @@ const driveWrite = defineTool({
 		"A Colab notebook is an .ipynb file in Drive: write the JSON locally, upload it, then open https://colab.research.google.com/drive/<id>.",
 		"upload always creates a new file. To change an existing one, read it, edit locally, and call update_content — same id, link and sharing.",
 	],
-	async execute(_id, params, signal) {
+	async execute(_id, params, signal, _onUpdate, ctx) {
 		const { email } = requireAccount(params.account);
 		const folderId = async (ref: string | undefined): Promise<string | undefined> => {
 			if (!ref) return undefined;
@@ -916,6 +921,7 @@ const driveWrite = defineTool({
 			}
 			case "delete": {
 				const file = await resolveFile({ email, ref: params.file ?? "", signal });
+				await confirmDelete(ctx, `"${file.name}" in ${email}'s Drive`);
 				await googleJson({
 					email,
 					method: "DELETE",
@@ -968,7 +974,7 @@ const googleApi = defineTool({
 		"Prefer the dedicated Sheets/Docs/Drive tools; use this for Gmail, Calendar, Tasks, or API details those tools do not expose.",
 		"The account must have been granted the scope the endpoint needs — check google_accounts.",
 	],
-	async execute(_id, params, signal) {
+	async execute(_id, params, signal, _onUpdate, ctx) {
 		const { email } = requireAccount(params.account);
 		let url: URL;
 		try {
@@ -985,6 +991,8 @@ const googleApi = defineTool({
 				`Path ${url.pathname} is not allowed on www.googleapis.com (drive, upload/drive, gmail, calendar, tasks, oauth2 only).`,
 			);
 		}
+		if (params.method === "DELETE" || /\/(batchDelete|clear)$/.test(url.pathname))
+			await confirmDelete(ctx, `${url} as ${email}`);
 		const result = await googleJson({
 			email,
 			method: params.method,

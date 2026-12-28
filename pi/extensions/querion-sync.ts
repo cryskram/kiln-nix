@@ -12,7 +12,6 @@ const MAX_CHUNK_CHARS = 3_000_000;
 interface QuerionConfig {
 	url: string;
 	token: string;
-	source: string;
 }
 
 interface SessionEnvelope {
@@ -31,176 +30,24 @@ function normalizeUrl(url: string): string {
 	return url.replace(/\/+$/, "");
 }
 
-function parseEnvFile(path: string): Record<string, string> {
-	const result: Record<string, string> = {};
+const CONFIG_DIR = join(homedir(), ".config", "querion");
+
+function autoSyncEnabled(): boolean {
 	try {
-		const content = readFileSync(path, "utf8");
-		for (const rawLine of content.split("\n")) {
-			const line = rawLine.trim();
-			if (!line || line.startsWith("#")) continue;
-			const match = /^(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)$/.exec(line);
-			if (!match) continue;
-			let value = match[2].trim();
-			if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-				value = value.slice(1, -1);
-			}
-			result[match[1]] = value;
-		}
-	} catch {}
-	return result;
-}
-
-function isPlaceholder(value: string): boolean {
-	return /CHANGE[-_]?ME|REPLACE|PLACEHOLDER|<[^>]+>/i.test(value);
-}
-
-function tokenFileCandidates(): string[] {
-	return [
-		process.env.QUERION_TOKEN_FILE,
-		join(homedir(), ".config", "querion", "token"),
-		join(homedir(), ".config", "querion", "token.txt"),
-	].filter((value): value is string => Boolean(value));
-}
-
-function readTokenFile(): { token: string; source: string } | null {
-	for (const path of tokenFileCandidates()) {
-		if (!existsSync(path)) continue;
-		try {
-			const token = readFileSync(path, "utf8").trim();
-			if (token && !isPlaceholder(token)) return { token, source: path };
-		} catch {}
-	}
-	return null;
-}
-
-function expandHome(path: string): string {
-	return path.startsWith("~/") ? join(homedir(), path.slice(2)) : path;
-}
-
-function readTokenFrom(path: string | undefined): string | undefined {
-	if (!path) return undefined;
-	const resolved = expandHome(path);
-	if (!existsSync(resolved)) return undefined;
-	try {
-		const token = readFileSync(resolved, "utf8").trim();
-		return token && !isPlaceholder(token) ? token : undefined;
+		return JSON.parse(readFileSync(join(CONFIG_DIR, "autosync.json"), "utf8")).enabled !== false;
 	} catch {
-		return undefined;
+		return true;
 	}
 }
 
-function autoSyncState(): { enabled: boolean; source: string } {
-	const env = process.env.QUERION_AUTOSYNC;
-	if (env !== undefined) {
-		const enabled = !/^(0|false|off|no)$/i.test(env.trim());
-		return { enabled, source: "QUERION_AUTOSYNC env" };
-	}
-
+function loadConfig(): QuerionConfig | null {
 	try {
-		const raw = readFileSync(join(homedir(), ".config", "querion", "autosync.json"), "utf8");
-		const parsed = JSON.parse(raw) as { enabled?: boolean };
-		if (typeof parsed.enabled === "boolean") {
-			return { enabled: parsed.enabled, source: "~/.config/querion/autosync.json" };
-		}
-	} catch {}
-
-	try {
-		const candidates = [process.env.QUERION_CONFIG, join(homedir(), ".config", "querion", "config.json")].filter(
-			(value): value is string => Boolean(value),
-		);
-		for (const candidate of candidates) {
-			if (!existsSync(candidate)) continue;
-			const parsed = JSON.parse(readFileSync(candidate, "utf8")) as {
-				autoSync?: boolean;
-			};
-			if (typeof parsed.autoSync === "boolean") {
-				return { enabled: parsed.autoSync, source: candidate };
-			}
-		}
-	} catch {}
-
-	return { enabled: true, source: "default (on)" };
-}
-
-function loadConfig(): { config: QuerionConfig | null; hint: string } {
-	const env = process.env;
-
-	const envUrl = env.QUERION_URL && !isPlaceholder(env.QUERION_URL) ? normalizeUrl(env.QUERION_URL) : undefined;
-	const envToken =
-		env.QUERION_SYNC_TOKEN && !isPlaceholder(env.QUERION_SYNC_TOKEN) ? env.QUERION_SYNC_TOKEN : undefined;
-
-	if (envUrl && envToken) {
-		return {
-			config: { url: envUrl, token: envToken, source: "environment variables" },
-			hint: "Set QUERION_URL and QUERION_SYNC_TOKEN in your shell.",
-		};
+		const { url, tokenFile } = JSON.parse(readFileSync(join(CONFIG_DIR, "config.json"), "utf8"));
+		const token = readFileSync(tokenFile, "utf8").trim();
+		return url && token ? { url: normalizeUrl(url), token } : null;
+	} catch {
+		return null;
 	}
-
-	const tokenFile = readTokenFile();
-	if (envUrl && tokenFile) {
-		return {
-			config: {
-				url: envUrl,
-				token: tokenFile.token,
-				source: `environment URL + ${tokenFile.source}`,
-			},
-			hint: "Set QUERION_SYNC_TOKEN in your shell, or create ~/.config/querion/token.",
-		};
-	}
-
-	const jsonCandidates = [
-		env.QUERION_CONFIG,
-		join(homedir(), ".config", "querion", "config.json"),
-		join(homedir(), ".querion.json"),
-	].filter((value): value is string => Boolean(value));
-
-	for (const candidate of jsonCandidates) {
-		if (!existsSync(candidate)) continue;
-		try {
-			const parsed = JSON.parse(readFileSync(candidate, "utf8")) as {
-				url?: string;
-				token?: string;
-				tokenFile?: string;
-			};
-			const url = parsed.url && !isPlaceholder(parsed.url) ? normalizeUrl(parsed.url) : envUrl;
-			const token =
-				parsed.token && !isPlaceholder(parsed.token)
-					? parsed.token
-					: (envToken ?? tokenFile?.token ?? readTokenFrom(parsed.tokenFile));
-			if (url && token) {
-				return {
-					config: { url, token, source: candidate },
-					hint: `Add url + token or tokenFile to ${candidate}.`,
-				};
-			}
-		} catch {}
-	}
-
-	const envFileCandidates = [
-		join(homedir(), "Projects", "querion", ".env"),
-		join(homedir(), "Projects", "querion", ".env.local"),
-	];
-
-	for (const candidate of envFileCandidates) {
-		if (!existsSync(candidate)) continue;
-		const values = parseEnvFile(candidate);
-		const url = values.QUERION_URL && !isPlaceholder(values.QUERION_URL) ? normalizeUrl(values.QUERION_URL) : envUrl;
-		const token =
-			values.QUERION_SYNC_TOKEN && !isPlaceholder(values.QUERION_SYNC_TOKEN)
-				? values.QUERION_SYNC_TOKEN
-				: (envToken ?? tokenFile?.token);
-		if (url && token) {
-			return {
-				config: { url, token, source: candidate },
-				hint: `Set QUERION_URL and QUERION_SYNC_TOKEN in ${candidate}.`,
-			};
-		}
-	}
-
-	return {
-		config: null,
-		hint: "Set QUERION_URL + QUERION_SYNC_TOKEN, create ~/.config/querion/token, or create ~/.config/querion/config.json with { url, token }.",
-	};
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -740,7 +587,7 @@ async function runAutoSync(sessionKey: string, ctx: SyncCtx): Promise<void> {
 	try {
 		do {
 			state.queued = false;
-			const { config } = loadConfig();
+			const config = loadConfig();
 			if (!config) return;
 			await syncCurrentSession(config, ctx, { quiet: true });
 		} while (state.queued);
@@ -753,7 +600,7 @@ async function runAutoSync(sessionKey: string, ctx: SyncCtx): Promise<void> {
 export default function (pi: ExtensionAPI) {
 	pi.on("agent_end", (_event, ctx) => {
 		try {
-			if (!autoSyncState().enabled) return;
+			if (!autoSyncEnabled()) return;
 			let key = "default";
 			try {
 				key = ctx.sessionManager.getSessionId() || "default";
@@ -787,10 +634,13 @@ export default function (pi: ExtensionAPI) {
 		handler: async (args, ctx) => {
 			const parts = args.trim().split(/\s+/).filter(Boolean);
 			const subcommand = parts[0] ?? "current";
-			const { config, hint } = loadConfig();
+			const config = loadConfig();
 
 			if (!config) {
-				ctx.ui.notify(`Querion is not configured. ${hint}`, "error");
+				ctx.ui.notify(
+					"Querion is not configured: check ~/.config/querion/config.json and the token file it names.",
+					"error",
+				);
 				return;
 			}
 
@@ -807,7 +657,7 @@ export default function (pi: ExtensionAPI) {
 					ctx.ui.notify(
 						`Querion: ${config.url} · db ${payload?.db ?? "unknown"} · ${
 							response.ok ? "reachable" : `HTTP ${response.status}`
-						} · config from ${config.source}`,
+						}`,
 						response.ok ? "info" : "error",
 					);
 				} catch (error) {
@@ -825,9 +675,8 @@ export default function (pi: ExtensionAPI) {
 				if (arg === "on" || arg === "off") {
 					const enabled = arg === "on";
 					try {
-						const dir = join(homedir(), ".config", "querion");
-						mkdirSync(dir, { recursive: true });
-						writeFileSync(join(dir, "autosync.json"), `${JSON.stringify({ enabled }, null, 2)}\n`);
+						mkdirSync(CONFIG_DIR, { recursive: true });
+						writeFileSync(join(CONFIG_DIR, "autosync.json"), `${JSON.stringify({ enabled }, null, 2)}\n`);
 						ctx.ui.notify(`Querion auto-sync ${enabled ? "enabled" : "disabled"} (autosync.json).`, "info");
 					} catch (error) {
 						ctx.ui.notify(
@@ -837,8 +686,7 @@ export default function (pi: ExtensionAPI) {
 					}
 					return;
 				}
-				const state = autoSyncState();
-				ctx.ui.notify(`Querion auto-sync is ${state.enabled ? "ON" : "OFF"} (${state.source}).`, "info");
+				ctx.ui.notify(`Querion auto-sync is ${autoSyncEnabled() ? "ON" : "OFF"}.`, "info");
 				return;
 			}
 

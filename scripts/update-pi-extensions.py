@@ -415,8 +415,7 @@ def main():
 
 
 def _validate():
-    print("\nvalidating: git add + nix flake check…")
-    run(["git", "add", "pi/packages.nix"])
+    print("\nvalidating: nix flake check…")
     r = run(["nix", "flake", "check"], timeout=1800)
     if r.returncode != 0:
         print(r.stdout[-3000:], file=sys.stderr)

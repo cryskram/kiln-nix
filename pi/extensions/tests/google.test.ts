@@ -24,11 +24,11 @@ const seed = (...records: AccountRecord[]) =>
 const stubFetch = (handler: (url: string, init: RequestInit) => Promise<Response> | Response) => {
 	globalThis.fetch = (async (url: string, init: RequestInit = {}) => handler(String(url), init)) as typeof fetch;
 };
-const run = (name: string, params: Record<string, unknown>) => {
+const run = (name: string, params: Record<string, unknown>, ctx: unknown = { hasUI: false }) => {
 	const tool = googleTools.find((candidate) => candidate.name === name) as unknown as {
-		execute(id: string, params: unknown): Promise<{ details: Record<string, unknown> }>;
+		execute(...args: unknown[]): Promise<{ details: Record<string, unknown> }>;
 	};
-	return tool.execute("id", params);
+	return tool.execute("id", params, undefined, undefined, ctx);
 };
 
 test("parallel refreshes keep each other's tokens", async () => {
@@ -105,4 +105,29 @@ test("exports expand ~ and keep a binary file's own name", async () => {
 	const result = await run("google_drive_export", { file: "x".repeat(25), to: "~/" });
 	assert.equal(result.details.path, join(dir, "photo.png"));
 	assert.equal(readFileSync(join(dir, "photo.png"), "utf8"), "bytes");
+});
+
+test("permanent deletes need a person to agree", async () => {
+	seed(account("a", { accessToken: "t", expiresAt: Date.now() + 3_600_000 }));
+	const id = "x".repeat(25);
+	let deletes = 0;
+	stubFetch((_url, init) => {
+		if (init.method === "DELETE" || init.method === "POST") deletes++;
+		return Response.json({ id, name: "plan", mimeType: "text/plain" });
+	});
+	const calls: Array<[string, Record<string, unknown>]> = [
+		["google_drive_write", { action: "delete", file: id }],
+		["google_api", { method: "DELETE", url: `https://www.googleapis.com/drive/v3/files/${id}` }],
+		["google_api", { method: "POST", url: "https://gmail.googleapis.com/gmail/v1/users/me/messages/batchDelete" }],
+		["google_api", { method: "POST", url: "https://www.googleapis.com/calendar/v3/calendars/primary/clear" }],
+	];
+	const answer = (yes: boolean) => ({ hasUI: true, ui: { confirm: async () => yes } });
+	for (const [name, params] of calls) {
+		await assert.rejects(run(name, params));
+		await assert.rejects(run(name, params, answer(false)));
+		assert.equal(deletes, 0);
+		await run(name, params, answer(true));
+		assert.equal(deletes, 1);
+		deletes = 0;
+	}
 });
