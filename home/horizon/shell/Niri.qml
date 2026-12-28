@@ -112,9 +112,6 @@ Singleton {
         case "WindowFocusChanged":
             focusedId = data.id;
             break;
-        case "WindowFocusTimestampChanged":
-            patch(data.id, { focus_timestamp: data.focus_timestamp });
-            break;
         case "WindowUrgencyChanged":
             patch(data.id, { is_urgent: data.urgent });
             break;

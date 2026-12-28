@@ -62,30 +62,6 @@ check "stays up through every page" answers
 wtype -k Escape
 soon gone horizon-panel
 
-focused() { niri msg -j focused-window | jq .id; }
-elsewhere() { ! is "$(focused)" "$1"; }
-here=$(focused)
-horizon next
-check "Alt+Tab opens the switcher" soon layer horizon-switcher
-picture switcher
-sleep 0.3
-wtype -P Alt_L -p Alt_L
-check "letting go of Alt goes to the previous window" soon elsewhere "$here"
-soon gone horizon-switcher
-here=$(focused)
-touch "$WORK/tapped"
-horizon next
-check "a quick tap does the same" soon elsewhere "$here"
-rm "$WORK/tapped"
-soon gone horizon-switcher
-here=$(focused)
-horizon next
-soon layer horizon-switcher
-sleep 0.4
-wtype -k Escape
-soon gone horizon-switcher
-check "Escape stays on the same window" is "$(focused)" "$here"
-
 horizon search "=6*7"
 sleep 0.8
 wtype -k Return

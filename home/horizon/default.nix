@@ -105,19 +105,6 @@ let
     cat "$dir/out"
   '';
 
-  # Exit code 1 means no keyboard has Alt down; anything unclear counts as down.
-  altHeld = script "horizon-alt-held" [ pkgs.evtest ] ''
-    readable=0
-    for device in /dev/input/event*; do
-      [ -r "$device" ] || continue
-      readable=1
-      for key in KEY_LEFTALT KEY_RIGHTALT; do
-        evtest --query "$device" EV_KEY "$key" 2>/dev/null || [ $? -ne 10 ] || exit 0
-      done
-    done
-    [ "$readable" = 0 ]
-  '';
-
   service = description: exec: {
     Unit = {
       Description = description;
@@ -152,7 +139,6 @@ let
         wl-clipboard
         wl-mirror
         wlsunset
-        altHeld
         lock
         inputs.ai-usagebar.packages.${stdenv.hostPlatform.system}.default
       ])

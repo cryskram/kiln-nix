@@ -1,2 +1,0 @@
-# Alt counts as held unless the test says it was only tapped.
-[ ! -e "$WORK/tapped" ]

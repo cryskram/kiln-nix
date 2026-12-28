@@ -83,11 +83,6 @@ recent-windows {
         padding 16
         corner-radius 20
     }
-    // Alt+Tab belongs to Horizon; Super+Tab stays niri's own, in case Horizon is down.
-    binds {
-        Mod+Tab { next-window; }
-        Mod+Shift+Tab { previous-window; }
-    }
 }
 
 prefer-no-csd
@@ -178,8 +173,6 @@ binds {
     Mod+Alt+L hotkey-overlay-title="Lock" { spawn "horizon-lock"; }
     Mod+Alt+V hotkey-overlay-title="VPN" { spawn "vpn-toggle"; }
 
-    Alt+Tab { spawn "horizon" "next"; }
-    Alt+Shift+Tab { spawn "horizon" "previous"; }
     Mod+O repeat=false hotkey-overlay-title="Overview" { toggle-overview; }
     Mod+Q repeat=false hotkey-overlay-title="Close window" { close-window; }
     Mod+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
