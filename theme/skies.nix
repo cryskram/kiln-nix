@@ -1,4 +1,3 @@
-# What the lock and login screens know about the wallpapers.
 {
   # Where the water starts, as a share of the height, so the clock can stand on it.
   horizons = {

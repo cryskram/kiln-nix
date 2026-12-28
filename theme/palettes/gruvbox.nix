@@ -1,7 +1,4 @@
 rec {
-  name = "Gruvbox Dark";
-  slug = "gruvbox-dark";
-
   base = {
     bg0_h = "#1d2021";
     bg0 = "#282828";
@@ -42,7 +39,6 @@ rec {
     surface = bg1;
     surface-elevated = bg2;
     surface-hover = bg3;
-    surface-active = bg4;
 
     foreground = fg1;
     foreground-muted = fg2;
@@ -50,10 +46,8 @@ rec {
 
     accent-primary = orange;
     accent-secondary = accents.blue;
-    accent-container = aqua-faded;
 
     border = bg2;
-    border-subtle = bg1;
 
     success = accents.green;
     warning = accents.yellow;

@@ -1,8 +1,5 @@
 # Everforest Dark, hard contrast (sainnhe/everforest); hard keeps the panel from reading washed out at 1080p.
 rec {
-  name = "Everforest Dark";
-  slug = "everforest-dark";
-
   base = {
     bg_dim = "#1e2326";
     bg0 = "#272e33";
@@ -36,7 +33,6 @@ rec {
     surface = bg2;
     surface-elevated = bg3;
     surface-hover = bg4;
-    surface-active = bg5;
 
     foreground = fg;
     foreground-muted = grey2;
@@ -44,10 +40,8 @@ rec {
 
     accent-primary = accents.green;
     accent-secondary = accents.blue;
-    accent-container = bg_green;
 
     border = bg3;
-    border-subtle = bg2;
 
     success = accents.green;
     warning = accents.yellow;

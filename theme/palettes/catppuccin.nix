@@ -47,15 +47,8 @@ let
   };
 
   c = flavours.${flavour};
-  title = {
-    mocha = "Mocha";
-    macchiato = "Macchiato";
-  };
 in
 rec {
-  name = "Catppuccin ${title.${flavour}}";
-  slug = "catppuccin-${flavour}";
-
   accents = {
     inherit (c)
       red
@@ -75,7 +68,6 @@ rec {
     surface = surface0;
     surface-elevated = surface1;
     surface-hover = surface2;
-    surface-active = overlay0;
 
     foreground = text;
     foreground-muted = subtext1;
@@ -83,10 +75,8 @@ rec {
 
     accent-primary = mauve;
     accent-secondary = blue;
-    accent-container = surface1;
 
     border = surface1;
-    border-subtle = surface0;
 
     success = green;
     warning = yellow;

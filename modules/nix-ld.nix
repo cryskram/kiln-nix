@@ -1,17 +1,4 @@
-{ pkgs, ... }:
 {
-  # Lets prebuilt, non-Nix binaries (herdr-app, installed by its own script into ~/.local) find a dynamic linker and their libraries.
-  programs.nix-ld = {
-    enable = true;
-    libraries = with pkgs; [
-      libxcb
-      libxkbcommon
-      wayland
-      vulkan-loader
-      libGL
-      fontconfig
-      freetype
-      libgcc.lib
-    ];
-  };
+  # Prebuilt binaries such as Claude Code's own installer need a dynamic linker.
+  programs.nix-ld.enable = true;
 }

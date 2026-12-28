@@ -129,13 +129,6 @@ window-rule {
         blur true
     }
 }
-window-rule {
-    match app-id=r#"^herdr-app$"#
-    opacity 0.88
-    background-effect {
-        blur true
-    }
-}
 // niri opacity also fades Electron's popup menus, so keep Orca's light.
 window-rule {
     match app-id=r#"^orca-ide$"#

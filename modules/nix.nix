@@ -52,7 +52,6 @@
       {
         inherit (unstable)
           pi-coding-agent
-          herdr
           claude-code
           niri
           xwayland-satellite

@@ -51,19 +51,6 @@ let
       type = "command";
       command = "${config.home.profileDirectory}/bin/claude-statusline";
     };
-
-    hooks.SessionStart = [
-      {
-        matcher = "^(startup|resume|clear|compact|fork)$";
-        hooks = [
-          {
-            type = "command";
-            command = "bash '${config.home.homeDirectory}/.claude/hooks/herdr-agent-state.sh' session";
-            timeout = 10;
-          }
-        ];
-      }
-    ];
   };
 
   context = pkgs.writeText "CLAUDE.md" ''
@@ -93,5 +80,4 @@ in
   '';
 
   home.file.".claude/output-styles/sre-explain.md".source = ./claude/output-styles/sre-explain.md;
-  home.file.".claude/skills/pi-peer/SKILL.md".source = ./claude/skills/pi-peer/SKILL.md;
 }

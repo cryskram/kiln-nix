@@ -5,15 +5,13 @@
   ...
 }:
 {
-  # Orca's "Install CLI" links ~/.local/bin/orca-ide to the un-wrapped AppDir launcher,
-  # which shadows the wrapper in PATH and cannot start Electron.
+  # Orca's "Install CLI" puts an unwrapped launcher here, which shadows ours and cannot start Electron.
   home.activation.orcaCliLink = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run mkdir -p "$HOME/.local/bin"
     run ln -sfn ${toString config.home.profileDirectory}/bin/orca-ide "$HOME/.local/bin/orca-ide"
   '';
 
   home.packages = with pkgs; [
-    herdr
     orca-ide
 
     tree

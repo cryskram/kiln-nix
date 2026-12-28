@@ -10,7 +10,6 @@ let
   vpnCommon = builtins.readFile ./scripts/vpn-common.sh;
 in
 {
-  # systemctl and nmcli come from the system PATH so sudo matches the NOPASSWD rules in modules/vpn.nix.
   home.packages = with pkgs; [
     (script "figma-session-import" [
       python3
@@ -23,14 +22,6 @@ in
       awscli2
       jq
       libnotify
-    ] "")
-    # Claude <-> pi peer orchestration over herdr (see docs/decisions/claude-pi-orchestration.md).
-    # herdr comes from the user profile, like systemctl above.
-    (script "orch" [
-      python3
-      coreutils
-      findutils
-      gnused
     ] "")
     (script "vpn-toggle" [
       jq

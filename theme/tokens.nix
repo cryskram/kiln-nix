@@ -3,7 +3,7 @@ let
   active = import ./palettes/catppuccin.nix { flavour = "mocha"; };
 in
 rec {
-  inherit (active) name slug colors;
+  inherit (active) colors;
   inherit (active.apps)
     gtk
     nvim
