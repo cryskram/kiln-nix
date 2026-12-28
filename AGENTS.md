@@ -349,8 +349,9 @@ shortcut list.
 Horizon owns desktop presentation: bar, launcher, day panel, notifications, lock and wallpaper.
 Its QML is in `home/horizon/shell/`; colours come from the generated `Theme.qml`, never from literals.
 
-Its JavaScript engine lacks newer functions such as `flatMap` and `Object.fromEntries`. Try changes in
-a nested niri before a switch, and always retest the lock screen: wrong password, right password, crash.
+Its JavaScript engine lacks newer functions such as `flatMap` and `Object.fromEntries`. Run
+`nix run .#horizon-test` after every change and before a switch: it covers the panels, the lock screen
+and known crashes in a hidden session. Add a check there for each bug you fix.
 
 ---
 

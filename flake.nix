@@ -53,7 +53,18 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      packages.${system} = import ./pi/packages.nix { inherit pkgs; };
+      packages.${system} = import ./pi/packages.nix { inherit pkgs; } // {
+        horizon-test =
+          let
+            nixos = self.nixosConfigurations.nixos;
+            home = nixos.config.home-manager.users.${user};
+          in
+          import ./home/horizon/test {
+            inherit (nixos) pkgs;
+            files = home.home-files;
+            profile = home.home.path;
+          };
+      };
 
       formatter.${system} = pkgs.treefmt.withConfig {
         runtimeInputs = with pkgs; [

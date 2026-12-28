@@ -65,6 +65,8 @@ All binds are in [`home/niri/config.kdl`](home/niri/config.kdl); `Super+Shift+/`
 | `Super+X`, `Super+Alt+L`, `Super+Alt+V` | power menu, lock, VPN |
 | `Print`, `Shift+Print`, `Alt+Print`, `Super+Print` | region, screen, window, annotated screenshot |
 
+Check Horizon before a switch, in a hidden session: `nix run .#horizon-test`.
+
 ## Development environments
 
 ```bash

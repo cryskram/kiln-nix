@@ -1,0 +1,6 @@
+# Real niri, except for screens: those live in $STATE, and changes to them are noted in $COMMANDS.
+case "$1 $2 $3" in
+  "msg -j outputs") exec cat "${STATE:?}" ;;
+  "msg output "*) shift 2; echo "$*" >>"${COMMANDS:?}" ;;
+  *) exec "$REAL_NIRI" "$@" ;;
+esac
