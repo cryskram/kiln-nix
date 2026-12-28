@@ -100,7 +100,7 @@ extension, `pi/extensions/slack-message.ts`, which reads the *same* credential f
 
 ```text
 slack_edit_message    { channel: "C0AB12CD34E", ts: "1730000000.123456", text: "moved to 4pm" }
-slack_edit_message    { ts: "https://tap.slack.com/archives/C0AB12CD34E/p1730000000123456", text: "fixed" }
+slack_edit_message    { ts: "https://your-workspace.slack.com/archives/C0AB12CD34E/p1730000000123456", text: "fixed" }
 slack_delete_message  { channel: "C0AB12CD34E", ts: "1730000000.123456" }
 ```
 

@@ -3,14 +3,8 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    settings = {
-      # The agent holds more keys than sshd's six tries, so offer only the right one.
-      "*.phoenix.sustvest.in" = {
-        User = "vageesh";
-        IdentityFile = "~/.ssh/id_rsa_vageesh";
-        IdentitiesOnly = true;
-      };
-    };
+    # Private hosts live in ~/.ssh/config.local, outside this public repo.
+    includes = [ "config.local" ];
   };
 
   # Copied, not linked: Orca's sandbox sees store files as owned by nobody, and ssh refuses those.
