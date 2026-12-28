@@ -1,4 +1,3 @@
-{ user, ... }:
 {
   services.openssh = {
     enable = true;
@@ -9,6 +8,4 @@
       PermitRootLogin = "no";
     };
   };
-
-  users.users.${user}.openssh.authorizedKeys.keys = [ ];
 }

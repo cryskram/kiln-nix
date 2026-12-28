@@ -5,7 +5,7 @@ case "${1:-}" in
   tailscale) up_down test "$(tailscale_state)" = Running ;;
   "")
     for conn in wg0 proton; do
-      echo "$conn: $(up_down tunnel_state "$conn")"
+      if has_nm_connection "$conn"; then echo "$conn: $(up_down tunnel_state "$conn")"; fi
     done
     if command -v tailscale >/dev/null; then
       echo "tailscale: $(up_down test "$(tailscale_state)" = Running)"

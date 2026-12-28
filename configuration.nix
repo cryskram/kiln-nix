@@ -9,6 +9,7 @@
 
   boot = {
     loader.systemd-boot.enable = true;
+    loader.systemd-boot.editor = false;
     loader.efi.canTouchEfiVariables = true;
     # Any key during this second keeps the menu open, to pick an older generation.
     loader.timeout = 1;

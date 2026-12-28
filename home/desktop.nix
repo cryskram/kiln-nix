@@ -32,7 +32,5 @@ in
     wl-clipboard
     grim
     slurp
-    wf-recorder
-    wl-mirror
   ];
 }

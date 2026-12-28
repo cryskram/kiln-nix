@@ -1,9 +1,8 @@
 # Usage: vpn-toggle [wg0|proton|proton-gui|tailscale] — no argument opens a chooser.
 choose() {
-  local options=("wg0 (company)")
-  if has_nm_connection proton || systemctl cat wg-quick-proton >/dev/null 2>&1; then
-    options+=("proton (Proton VPN)")
-  fi
+  local options=()
+  has_nm_connection wg0 && options+=("wg0 (company)")
+  has_nm_connection proton && options+=("proton (Proton VPN)")
   command -v protonvpn-app >/dev/null && options+=("proton-gui (Proton VPN app)")
   command -v tailscale >/dev/null && options+=("tailscale (mesh VPN)")
   printf '%s\n' "${options[@]}" | horizon-menu "VPN" 2>/dev/null | cut -d' ' -f1
@@ -33,23 +32,14 @@ launch_proton_gui() {
 }
 
 toggle_tunnel() {
-  local conn="$1" unit="wg-quick-$1"
-  if has_nm_connection "$conn"; then
-    if tunnel_state "$conn"; then
-      nmcli connection down "$conn" || true
-      notify "$conn disconnected"
-    elif nmcli connection up "$conn"; then
-      notify "$conn connected"
-    else
-      notify "$conn failed — check nmcli"
-    fi
-  elif tunnel_state "$conn"; then
-    sudo systemctl stop "$unit" || true
-    notify "$conn disconnected"
-  elif sudo systemctl start "$unit" && sleep 0.5 && systemctl is-active --quiet "$unit"; then
-    notify "$conn connected"
+  if ! has_nm_connection "$1"; then
+    notify "$1 is not set up — see secrets/README.md"
+  elif tunnel_state "$1"; then
+    if nmcli connection down "$1"; then notify "$1 disconnected"; else notify "$1 did not disconnect — check nmcli"; fi
+  elif nmcli connection up "$1"; then
+    notify "$1 connected"
   else
-    notify "$conn failed — check: journalctl -u $unit"
+    notify "$1 failed — check nmcli"
   fi
 }
 

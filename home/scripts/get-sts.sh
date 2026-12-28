@@ -63,14 +63,9 @@ set_target region "$region"
 echo "✅ STS credentials updated in [$target_profile] (36h)"
 
 codeartifact=(--profile "$target_profile" --domain "$domain" --domain-owner "$domain_owner" --region "$region")
-if token=$(aws codeartifact get-authorization-token "${codeartifact[@]}" --query authorizationToken --output text 2>/dev/null); then
-  echo "✅ CodeArtifact token: ${token:0:12}..."
-  echo "   export CODEARTIFACT_AUTH_TOKEN=$token"
-  if aws codeartifact login --tool npm --repository npm-store "${codeartifact[@]}" >/dev/null 2>&1; then
-    echo "✅ npm configured via codeartifact login (~/.npmrc, 12h)"
-  else
-    echo "⚠ CodeArtifact login failed (token still available via env export)"
-  fi
+if aws codeartifact login --tool npm --repository npm-store "${codeartifact[@]}" >/dev/null 2>&1; then
+  echo "✅ npm configured via codeartifact login (~/.npmrc, 12h)"
+  echo "   For other tools: export CODEARTIFACT_AUTH_TOKEN=\$(aws codeartifact get-authorization-token ${codeartifact[*]} --query authorizationToken --output text)"
 else
   echo "⚠ STS ok, CodeArtifact failed (check aws config)"
 fi

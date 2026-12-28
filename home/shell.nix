@@ -82,7 +82,6 @@ in
       find = "fd";
       zed = "zeditor";
     };
-    # glow wraps at a fixed width; follow the live terminal width unless one is given.
     functions.glow = ''
       if test (count $argv) -eq 0; or contains -- -w $argv; or string match -qr '^--width|^-t$|^--tui$' -- $argv
           command glow $argv
