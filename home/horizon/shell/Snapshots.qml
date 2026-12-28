@@ -9,7 +9,6 @@ Item {
     id: root
     property var screen
     property bool covered
-    property var shots: ({})
     property int count: 0
     readonly property string folder: Quickshell.env("XDG_RUNTIME_DIR") + "/horizon-shots"
     readonly property string output: screen?.name ?? ""
@@ -62,14 +61,14 @@ Item {
         property var wanted: []
         onExited: code => {
             const next = {};
-            for (const id in root.shots)
+            for (const id in Ui.shots)
                 if (Niri.windows[id])
-                    next[id] = root.shots[id];
+                    next[id] = Ui.shots[id];
                 else
                     Quickshell.execDetached(["sh", "-c", 'rm -f "$1/$2-"*.jpg', "sh", root.folder, id]);
             for (const id of wanted)
                 next[id] = "file://" + root.folder + "/" + id + "-" + root.count + ".jpg";
-            root.shots = next;
+            Ui.shots = next;
         }
     }
 }

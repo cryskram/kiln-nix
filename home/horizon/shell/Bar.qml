@@ -73,7 +73,7 @@ PanelWindow {
         id: preview
         peek: bar.peek
         room: bar.width
-        picture: snapshots.shots[bar.peek?.win.id] ?? ""
+        picture: Ui.shots[bar.peek?.win.id] ?? ""
     }
 
     Item {
@@ -194,7 +194,8 @@ PanelWindow {
             }
             BarItem {
                 visible: System.player?.isPlaying ?? false
-                icon: "graphic_eq"
+                wave: System.charging
+                icon: System.charging ? "" : "graphic_eq"
                 tint: Theme.good
                 text: System.player?.trackTitle ?? ""
                 onTapped: Ui.toggle("day")

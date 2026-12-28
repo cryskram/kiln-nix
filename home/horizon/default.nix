@@ -13,42 +13,7 @@ let
   c = tokens.colors;
   p = tokens.palette;
 
-  # Where the water starts, as a share of the height, so the lock screen's clock can stand on it.
-  horizons = {
-    "mountain-range.jpg".line = 0.69;
-    "river-city.jpg".line = 0.69;
-    "dark-forest.jpg".line = 0.77;
-    "horizon.jpg".line = 0.845;
-    "lake-mirror.jpg".line = 0.605;
-    "sunset.jpg".line = 0.735;
-    "serenity.jpg".line = 0.83;
-    "bluehour.jpg".line = 0.655;
-    "cottages-river.png".line = 0.7;
-    "eclipse.jpg".line = 0.61;
-    "city-horizon.jpg".line = 0.87;
-    "galaxy-waves.jpg".line = 0.65;
-    "beach.jpg" = {
-      line = 0.36;
-      bright = true;
-    };
-    "windmill.jpg" = {
-      line = 0.72;
-      bright = true;
-      darkGround = true;
-    };
-    "grandfather-tree.jpg" = {
-      line = 0.83;
-      bright = true;
-    };
-    "sakura-trees-over-river.jpg" = {
-      line = 0.65;
-      bright = true;
-    };
-    "temple.jpg" = {
-      line = 0.93;
-      bright = true;
-    };
-  };
+  inherit (import ../../theme/skies.nix) horizons skies;
 
   firstWallpaper =
     (lib.findFirst (w: w.name == "mountain-range.jpg") {
@@ -98,6 +63,12 @@ let
         readonly property string wallpaper: wallpaperDir + "/${firstWallpaper}"
         readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/horizon"
         readonly property var horizons: (${builtins.toJSON horizons})
+        // Pictures for each part of the day; empty for palettes without them.
+        readonly property var skies: (${
+          builtins.toJSON (
+            lib.mapAttrs (_: lib.filter (n: lib.any (w: w.name == n) wallpapers.${tokens.wallpapers})) skies
+          )
+        })
     }
   '';
 
@@ -134,6 +105,19 @@ let
     cat "$dir/out"
   '';
 
+  # Exit code 1 means no keyboard has Alt down; anything unclear counts as down.
+  altHeld = script "horizon-alt-held" [ pkgs.evtest ] ''
+    readable=0
+    for device in /dev/input/event*; do
+      [ -r "$device" ] || continue
+      readable=1
+      for key in KEY_LEFTALT KEY_RIGHTALT; do
+        evtest --query "$device" EV_KEY "$key" 2>/dev/null || [ $? -ne 10 ] || exit 0
+      done
+    done
+    [ "$readable" = 0 ]
+  '';
+
   service = description: exec: {
     Unit = {
       Description = description;
@@ -168,6 +152,7 @@ let
         wl-clipboard
         wl-mirror
         wlsunset
+        altHeld
         lock
         inputs.ai-usagebar.packages.${stdenv.hostPlatform.system}.default
       ])

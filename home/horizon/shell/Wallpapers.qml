@@ -8,16 +8,23 @@ FocusScope {
     id: root
     property list<Item> cards: [card]
     property var files: []
-    property string before
-    property bool kept: false
 
     focus: true
-    Component.onCompleted: { before = Ui.saved.wallpaper; list.forceActiveFocus(); }
-    Component.onDestruction: if (!kept && before) Ui.saved.wallpaper = before
+    Component.onCompleted: list.forceActiveFocus()
+    Component.onDestruction: Ui.trial = ""
 
+    // The first card is the living sky; any other card ends it.
     function keep() {
-        kept = true;
+        const file = files[list.currentIndex];
+        Ui.saved.living = file === "";
+        if (file)
+            Ui.saved.wallpaper = file;
+        Ui.trial = "";
         Ui.close();
+    }
+
+    function show(file) {
+        Ui.trial = file || Sky.picture;
     }
 
     Process {
@@ -25,8 +32,8 @@ FocusScope {
         command: ["find", "-L", Theme.wallpaperDir, "-type", "f", "-regextype", "posix-extended", "-iregex", ".*\\.(jpe?g|png)"]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.files = text.trim().split("\n").sort();
-                list.currentIndex = Math.max(0, root.files.indexOf(root.before));
+                root.files = [...(Sky.picture ? [""] : []), ...text.trim().split("\n").sort()];
+                list.currentIndex = Ui.saved.living && Sky.picture ? 0 : Math.max(0, root.files.indexOf(Ui.saved.wallpaper));
                 list.positionViewAtIndex(list.currentIndex, ListView.Center);
             }
         }
@@ -67,12 +74,23 @@ FocusScope {
                 scale: ListView.isCurrentItem ? 1 : 0.93
                 Behavior on scale { Glide {} }
                 border.color: Theme.sun
-                Image { anchors.fill: parent; source: "file://" + thumb.modelData; sourceSize: Qt.size(400, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                Image { anchors.fill: parent; source: "file://" + (thumb.modelData || Sky.picture); sourceSize: Qt.size(400, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                Rectangle {
+                    visible: thumb.modelData === ""
+                    anchors.fill: parent
+                    color: Qt.alpha(Theme.night, 0.45)
+                    Column {
+                        anchors.centerIn: parent
+                        Icon { anchors.horizontalCenter: parent.horizontalCenter; text: "routine"; size: 34; color: Theme.glow }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Living sky"; size: 17; weight: 700 }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Follows the sun"; size: 13; color: Theme.soft }
+                    }
+                }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: { list.currentIndex = thumb.index; Ui.saved.wallpaper = thumb.modelData; } onDoubleTapped: root.keep() }
+                TapHandler { onTapped: { list.currentIndex = thumb.index; root.show(thumb.modelData); } onDoubleTapped: root.keep() }
             }
         }
         Label { anchors { right: parent.right; rightMargin: 24; bottom: parent.bottom; bottomMargin: 8 } text: "Enter to keep, Escape to go back"; size: 13; color: Theme.dim }
     }
-    Timer { id: pick; interval: 250; onTriggered: Ui.saved.wallpaper = root.files[list.currentIndex] }
+    Timer { id: pick; interval: 250; onTriggered: root.show(root.files[list.currentIndex]) }
 }

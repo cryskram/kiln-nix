@@ -20,6 +20,7 @@ ShellRoot {
     readonly property var displays: Displays
     Toasts {}
     Osd {}
+    Switcher { id: switcher }
     Lock { id: lock }
 
     IpcHandler {
@@ -28,6 +29,8 @@ ShellRoot {
         function toggle(name: string): void { Ui.toggle(name); }
         function page(name: string): void { Ui.toggle("day", name); }
         function search(text: string): void { Ui.open("launcher"); Ui.query = text; }
+        function next(): void { switcher.step(1); }
+        function previous(): void { switcher.step(-1); }
         function lock(): void { lock.engage(); }
         function locked(): bool { return lock.secure; }
         function brightness(): void { System.readBrightness(true); }

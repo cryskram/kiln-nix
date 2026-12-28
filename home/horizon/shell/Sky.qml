@@ -43,6 +43,15 @@ Singleton {
             : [179, 182, 185, 227, 230, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368, 371, 374, 377].includes(c) ? "weather_snowy" : "rainy";
     }
 
+    readonly property string phase: minute > sunrise - 50 && minute < sunrise + 80 ? "dawn" : minute > sunset - 90 && minute < sunset + 45 ? "dusk" : day ? "day" : "night"
+    // One picture for each part of the day, and other ones tomorrow. A night keeps its picture past midnight.
+    readonly property string picture: {
+        const names = Theme.skies[phase] ?? [];
+        const noon = new Date(now - 12 * 3600000);
+        const days = Math.floor((noon - noon.getTimezoneOffset() * 60000) / 86400000);
+        return names.length ? Theme.wallpaperDir + "/" + names[days % names.length] : "";
+    }
+
     function minutes(text, fallback) {
         const m = /(\d+):(\d+) (AM|PM)/.exec(text ?? "");
         return m ? (m[1] % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]) : fallback;

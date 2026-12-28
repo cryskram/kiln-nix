@@ -24,13 +24,15 @@ PanelWindow {
         fillMode: Image.PreserveAspectCrop
         sourceSize: below.sourceSize
         asynchronous: true
-        source: "file://" + Ui.saved.wallpaper
+        source: "file://" + Ui.wallpaper
         opacity: 0
         onStatusChanged: {
             if (status === Image.Ready)
                 appear.restart();
-            else if (status === Image.Error && Ui.saved.wallpaper !== Theme.wallpaper)
+            else if (status === Image.Error && Ui.wallpaper !== Theme.wallpaper) {
+                Ui.saved.living = false;
                 Ui.saved.wallpaper = Theme.wallpaper;
+            }
         }
 
         NumberAnimation on opacity {
@@ -38,7 +40,7 @@ PanelWindow {
             running: false
             from: 0
             to: 1
-            duration: Motion.still ? 0 : 700
+            duration: Motion.still ? 0 : Ui.trial || !Ui.saved.living ? 700 : 6000
             easing.type: Easing.InOutQuad
             onFinished: below.source = above.source
         }

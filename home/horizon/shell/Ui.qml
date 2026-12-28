@@ -14,6 +14,10 @@ Singleton {
     property var menu: null
     property string query: ""
     property alias saved: store
+    property var shots: ({})
+    // A picture being tried in the picker, else the living sky's, else the chosen one.
+    property string trial: ""
+    readonly property string wallpaper: trial || (store.living && Sky.picture) || store.wallpaper
     // Where the bar visibly ends, so the gap below it equals the one at the bottom of the screen.
     readonly property int bar: store.island ? 42 : 38
     readonly property string screen: Niri.output || (Quickshell.screens[0]?.name ?? "")
@@ -62,6 +66,7 @@ Singleton {
         JsonAdapter {
             id: store
             property string wallpaper: Theme.wallpaper
+            property bool living: true
             property bool quiet: false
             property bool warm: false
             property bool island: false

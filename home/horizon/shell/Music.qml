@@ -1,11 +1,34 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell.Widgets
 
+// What is playing, on a card lit by its cover.
 Item {
     id: root
     readonly property var player: System.player
-    implicitHeight: 74
+    readonly property string art: player?.trackArtUrl ?? ""
+    implicitHeight: 98
 
+    ClippingRectangle {
+        anchors.fill: parent
+        radius: 22
+        color: Theme.raised
+        Image { id: glow; anchors.fill: parent; source: root.art; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(64, 64); visible: false }
+        MultiEffect {
+            anchors.fill: parent
+            source: glow
+            blurEnabled: true
+            blur: 1
+            blurMax: 48
+            saturation: 0.35
+            opacity: glow.status === Image.Ready ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Motion.slow * 2 } }
+        }
+        Rectangle { anchors.fill: parent; color: Qt.alpha(Theme.night, root.art ? 0.52 : 0) }
+    }
+
+    Item {
+        anchors { fill: parent; margins: 12 }
     ClippingRectangle {
         id: cover
         width: 74
@@ -20,7 +43,7 @@ Item {
         width: parent.width - x - controls.width - 10
         spacing: 2
         Label { width: parent.width; text: root.player?.trackTitle || "Nothing playing"; size: 18; weight: 700 }
-        Label { width: parent.width; text: root.player?.trackArtist ?? ""; size: 14; color: Theme.dim }
+        Label { width: parent.width; text: root.player?.trackArtist ?? ""; size: 14; color: Theme.soft }
         Item {
             width: parent.width
             height: 20
@@ -56,4 +79,5 @@ Item {
         }
     }
     Timer { interval: 1000; repeat: true; running: root.visible && (root.player?.isPlaying ?? false); onTriggered: root.player.positionChanged() }
+    }
 }

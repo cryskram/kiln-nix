@@ -18,7 +18,9 @@ Singleton {
     readonly property bool micMuted: source?.audio?.muted ?? false
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
     readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream && n.isSink && n.audio)
-    readonly property bool listening: Pipewire.nodes.values.some(n => n.isStream && !n.isSink && n.audio)
+    readonly property var takers: Pipewire.nodes.values.filter(n => n.isStream && !n.isSink && n.audio)
+    // Level meters, ours included, read what is playing and not the microphone.
+    readonly property bool listening: takers.some(n => n.ready && n.properties["stream.monitor"] !== "true")
     readonly property string volumeIcon: muted || volume === 0 ? "volume_off" : volume < 0.4 ? "volume_down" : "volume_up"
 
     property real brightness: 0
@@ -70,8 +72,29 @@ Singleton {
         light.running = true;
     }
 
+    // Recent loudness, newest first, while music plays. Not on battery: it redraws the bar all the time.
+    property var levels: []
+    PwNodePeakMonitor {
+        id: ear
+        node: root.sink
+        enabled: root.charging && (root.player?.isPlaying ?? false) && !Ui.locked && !Motion.still
+    }
+    Timer {
+        interval: 125
+        repeat: true
+        running: ear.enabled
+        property var recent: []
+        // Against the last few seconds, so quiet and loud songs both move.
+        onTriggered: {
+            recent = [ear.peak, ...recent].slice(0, 30);
+            const low = Math.min(...recent), range = Math.max(0.06, Math.max(...recent) - low);
+            root.levels = [ear.peak < 0.01 ? 0 : 0.2 + 0.8 * (ear.peak - low) / range, ...root.levels].slice(0, 4);
+        }
+        onRunningChanged: if (!running) root.levels = recent = []
+    }
+
     PwObjectTracker {
-        objects: [root.sink, root.source, ...root.sinks, ...root.streams]
+        objects: [root.sink, root.source, ...root.sinks, ...root.streams, ...root.takers]
     }
 
     Process {

@@ -13,7 +13,7 @@ modules/                  NixOS modules (imported by modules/default.nix)
   core.nix                Home Manager wiring, session variables, desktop services
   pi/                     pi coding agent: default.nix (agent), guard.nix (permissions), mcp.nix (MCP servers)
   desktop.nix             niri, portals, the lock screen's password checks
-  sddm.nix                login screen, coloured from the tokens
+  sddm/                   login screen, drawn like the lock screen
   theme, shell, docker, incus, cron, ollama, direnv, vpn, tailscale, ssh, android, nix-ld, sops
 home/                     Home Manager modules (imported by home/default.nix)
   niri/                   niri config, coloured from the tokens
@@ -53,6 +53,9 @@ niri with Horizon, a shell of our own; why, and what came before, is in [`docs/d
 - **Window previews.** niri cannot show a hidden window, so `Snapshots.qml` keeps a small picture of each window from when it last came to rest on screen or the map was hovered, in the runtime folder (memory, not disk). `grim` takes them: Quickshell's own `ScreencopyView` crashes the shell ([quickshell#1094](https://github.com/quickshell-mirror/quickshell/issues/1094)), so do not use it.
 - **Screens.** `Displays.qml` arranges outputs with `niri msg output`, which lasts until logout; permanent settings belong in `config.kdl`. If no screen is lit, it turns the laptop's back on.
 - **AI page.** `Usage.qml` shows plan limits from `ai-usagebar` and reads `~/.claude/sessions/*.json` (state, name and folder only, never transcripts) to show which Claude Code sessions wait for the user. That file format is undocumented and may change.
+- **Living sky.** Unless a wallpaper is picked, the picture follows the sun: `theme/skies.nix` lists pictures for dawn, day, dusk and night, and where each one's water starts. The login screen reads the same file.
+- **Alt+Tab** is `Switcher.qml`; niri only sends each press. `horizon-alt-held` asks the keyboard once whether Alt is still down, for quick taps, which works because the user is in the `input` group. `Super+Tab` stays niri's own switcher.
+- **Login screen.** `modules/sddm/` is the lock screen's twin and shares `Waterline.qml` and `PasswordBox.qml`, so those two may only use plain QtQuick.
 - **Self-test.** `nix run .#horizon-test` (`home/horizon/test/`) starts this repo's Horizon in niri inside a headless weston, with stand-ins for passwords, screens, accounts and the network, and no system bus. `--pictures DIR` saves every panel. It is not part of `nix flake check`, because it needs a GPU.
 - **Commands.** `horizon toggle day|launcher|session|wallpaper`, `horizon page wifi`, `horizon search ";"`, `horizon bar`, `horizon record`. `horizon-menu` is a chooser for scripts.
 - **Lock.** `horizon-lock` locks through Horizon and falls back to swaylock if it does not answer. If the shell dies while locked, niri keeps the screen covered, and the restarted shell locks again (marker `$XDG_RUNTIME_DIR/horizon.locked`). swayidle calls it after 5 minutes and before sleep.
